@@ -18,43 +18,103 @@ main{max-width:760px;margin:auto}h1{font-size:25px;margin:10px 0 4px}
 .metric{background:#0c1729;padding:10px;border-radius:10px;font-size:12px;color:#9aacc5}
 .metric b{display:block;color:#e5edf8;font-size:16px;margin-top:3px}
 small{color:#9aacc5;line-height:1.7}button{border:0;border-radius:10px;padding:10px 15px;background:#346fe8;color:white;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+nav button[aria-pressed="false"]{background:#283954}
+.source{border-top:1px solid #2c3b53;padding:10px 0;overflow-wrap:anywhere}
+.source ul{margin:5px 0;padding-left:22px}
 a{color:#9bc3ff}#status{margin-top:10px;line-height:1.6}
 </style></head><body><main>
-<h1>台股 AI 候選股</h1><div class="sub">三均線盤中觀察 · 免費自動化研究工具</div>
-<div class="panel"><div id="stamp">正在讀取最新報告…</div><div id="status"></div><p><button onclick="load()">重新整理</button></p>
-<small>非即時串流。每個交易日預定 09:15、11:15、13:15 更新；GitHub 排程可能延遲。請以每檔報價時間為準。</small></div>
-<div class="stats"><div class="panel"><div class="sub">全市場公司數</div><div class="number" id="universe">—</div></div>
+<h1>台股 AI 候選股</h1><div class="sub">AI 題材三均線與市場觀察</div>
+<nav aria-label="選擇報告">
+<button type="button" data-mode="pre" aria-pressed="false">08:15 盤前</button>
+<button type="button" data-mode="intraday" aria-pressed="true">09:15／11:15／13:15 盤中</button>
+<button type="button" data-mode="close" aria-pressed="false">16:00 盤後</button>
+</nav>
+<div class="panel"><div id="stamp" aria-live="polite">正在讀取最新報告…</div><div id="status"></div><p><button onclick="load()">重新整理</button></p>
+<small>預定於台股交易日更新，GitHub 排程可能延遲。請核對報告交易日與資料時間。</small></div>
+<div class="stats" id="stats"><div class="panel"><div class="sub">全市場公司數</div><div class="number" id="universe">—</div></div>
 <div class="panel"><div class="sub">本次掃描候選數</div><div class="number" id="scanned">—</div></div></div>
-<div class="panel"><h2 style="margin:0 0 10px;font-size:19px">前五名觀察候選</h2><div id="stocks">尚未取得資料</div></div>
+<div class="panel"><h2 style="margin:0 0 10px;font-size:19px">前五名觀察候選</h2><div id="stocks" aria-live="polite">尚未取得資料</div></div>
+<section class="panel" id="context" hidden></section>
 <div class="panel"><strong>判讀與風險</strong><p><small>篩選規則：股價分別高於 MA5、MA10、MA20，排序依高於 MA20 的百分比。這不是綜合基本面、籌碼或風險報酬的買進評分。AI 題材依人工名單及重大訊息關鍵字初步辨識，尚需核實。若報告過期、非交易時段或資料來源失敗，不應視為即時推薦。</small></p>
-<a href="https://github.com/h851228-hub/twstock-screener/actions/workflows/ai-recommend.yml">查看 GitHub 執行紀錄</a></div>
+<a id="actions" href="https://github.com/h851228-hub/twstock-screener/actions/workflows/ai-recommend.yml">查看 GitHub 執行紀錄</a></div>
 </main><script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function fmt(t){if(!t)return"未知";let d=new Date(t);return Number.isNaN(d.valueOf())?esc(t):d.toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false});}
+const files={pre:"ai_pre_latest.json",intraday:"ai_recommend_latest.json",close:"ai_close_latest.json"};
+let mode="intraday", request=0;
+const dateTW=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).filter(p=>p.type!=="literal").sort((a,b)=>["year","month","day"].indexOf(a.type)-["year","month","day"].indexOf(b.type)).map(p=>p.value).join("-");
+function link(url,label){
+ try{
+  const parsed=new URL(url);
+  if(parsed.protocol==="https:")return `<a href="${esc(parsed.href)}">${esc(label)}</a>`;
+ }catch{}
+ return esc(label);
+}
+function showContext(d){
+ const sources=Object.entries(d.sources??{}).map(([name,s])=>{
+  const value=s.value==null?"":` · ${esc(s.value)}${s.change_pct==null?"":`（${s.change_pct>0?"+":""}${esc(s.change_pct)}%）`}`;
+  const items=(s.items??[]).map(x=>`<li>${link(x.url,x.title)} <small>${fmt(x.as_of)}</small></li>`).join("");
+  return `<div class="source"><strong>${link(s.url,name)}</strong>${value}
+   <br><small>${esc(s.status)} · ${esc(s.detail??"")}${s.as_of?` · 行情時間 ${fmt(s.as_of)}`:""}
+   ${s.date?` · 交易日 ${esc(s.date)} ${esc(s.timezone??"")}`:""}
+   <br>查詢時間 ${fmt(s.checked_at)}</small>${items?`<ul>${items}</ul>`:""}</div>`;
+ }).join("");
+ const errors=Object.entries(d.errors??{});
+ $("context").hidden=!sources&&!errors.length&&!d.analysis;
+ $("context").innerHTML=(d.analysis?`<h2>盤前判讀</h2><p>${esc(d.analysis)}</p>`:"")+
+  (sources?`<h2>資料來源與時間</h2>${sources}`:"")+
+  (errors.length?`<details><summary>個股或資料來源錯誤（${errors.length}）</summary><ul>${errors.map(([code,e])=>`<li>${esc(code)} · ${esc(e)}</li>`).join("")}</ul></details>`:"");
+}
 async function load(){
+ const turn=++request, current=mode, intraday=current==="intraday";
+ $("stats").hidden=!intraday;
+ $("stats").style.display=intraday?"":"none";
+ $("actions").href="https://github.com/h851228-hub/twstock-screener/actions/workflows/"+(intraday?"ai-recommend.yml":"ai-sessions.yml");
+ $("status").textContent="";
+ $("stocks").textContent="正在讀取…";
+ $("context").hidden=true;
+ $("universe").textContent=$("scanned").textContent="—";
  $("stamp").textContent="正在更新…";
  try{
-  const r=await fetch("./reports/ai_recommend_latest.json?t="+Date.now(),{cache:"no-store"});
+  const path="reports/"+files[current]+"?t="+Date.now();
+  let r;
+  try{
+   r=await fetch("https://raw.githubusercontent.com/h851228-hub/twstock-screener/main/"+path,
+     {cache:"no-store",signal:AbortSignal.timeout(7000)});
+  }catch{}
+  if(!r?.ok)r=await fetch("./"+path,{cache:"no-store"});
   if(!r.ok)throw Error("尚無已發布的選股報告（HTTP "+r.status+"）");
-  const d=await r.json();const age=(Date.now()-new Date(d.generated_at).getTime())/60000;
-  const stale=!Number.isFinite(age)||age>45||age< -5;
-  $("stamp").textContent="報告產生： "+fmt(d.generated_at);
+  const d=await r.json();if(turn!==request)return;const age=(Date.now()-new Date(d.generated_at).getTime())/60000;
+  const stale=intraday?(!Number.isFinite(age)||age>45||age< -5):d.trade_date!==dateTW();
+  $("stamp").textContent="報告產生： "+fmt(d.generated_at)+(d.trade_date?" · 報告交易日 "+d.trade_date:"")+(d.watch_date?" · 觀察日 "+d.watch_date:"");
   $("status").innerHTML='<span class="'+(stale?"bad":d.status==="完成"?"good":"warn")+'">'+
-    esc(stale?"資料已過期／非即時":d.status||"狀態未知")+"</span>"+
+    esc((stale?(intraday?"資料已過期／非即時 · ":"歷史報告 · "):"")+(d.status||"狀態未知"))+"</span>"+
     (d.fatal_error?"<p>"+esc(d.fatal_error)+"</p>":"");
   $("universe").textContent=d.universe_count??"—";
   $("scanned").textContent=d.scanned_count??"—";
+  showContext(d);
   const stocks=Array.isArray(d.candidates)?d.candidates:[];
   $("stocks").innerHTML=stocks.length?stocks.map((x,i)=>`
    <article class="stock"><div class="head"><div><div class="name">${i+1}. ${esc(x.name)}</div>
    <div class="code">${esc(x.code)} · ${esc(x.market)} · ${esc(x.theme)}</div></div>
    <div><div class="price">${esc(x.price)}</div><small>高於 MA20 ${esc(x.above_ma20_pct)}%</small></div></div>
    <div class="metrics">${[5,10,20].map(n=>`<div class="metric">MA${n}<b>${esc(x["ma"+n])}</b></div>`).join("")}</div>
-   <small>報價時間：${fmt(x.quote_time)}<br>AI 依據：${esc(x.evidence)}<br>資料：${esc(x.source)}</small></article>`).join("")
+   <small>${intraday?"報價時間":"正式收盤時間"}：${fmt(x.quote_time)}
+   ${intraday?"":`<br>漲跌 ${esc(x.change_pct)}% · 成交 ${esc(x.volume)} 股 · 五日均量比 ${esc(x.volume_ratio??"缺資料")}
+   <br>開 ${esc(x.open)} · 高 ${esc(x.high)} · 低 ${esc(x.low)}`}
+   <br>AI 依據：${esc(x.evidence)}<br>資料：${link(x.source_url,x.source)}</small>
+   ${x.watch?`<p>${esc(x.watch)}</p>`:""}
+   ${x.risks?.length?`<small>${x.risks.map(esc).join(" · ")}</small>`:""}</article>`).join("")
    :'<p class="sub">本次沒有有效候選名單。可能是非交易時段、資料來源失敗，或無符合條件股票；請查看狀態與執行紀錄。</p>';
- }catch(e){$("stamp").textContent="無法讀取已發布報告";$("status").innerHTML='<span class="bad">'+esc(e.message)+'</span>';
- $("stocks").textContent="尚未發布資料。請先完成 GitHub Pages 及報告自動提交設定。";}
+ }catch(e){if(turn!==request)return;$("stamp").textContent="無法讀取已發布報告";$("status").innerHTML='<span class="bad">'+esc(e.message)+'</span>';
+ $("stocks").textContent="這個時段尚無可讀取的報告，請查看 GitHub 執行紀錄。";}
 }
+document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{
+ mode=button.dataset.mode;
+ document.querySelectorAll("nav button").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+ load();
+}));
 load();
 </script></body></html>

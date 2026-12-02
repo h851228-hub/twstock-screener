@@ -74,24 +74,24 @@ def main():
             "rule":"盤中價格分別高於MA5、MA10、MA20",
             "candidates":[],"errors":{}}
     if now.weekday()>=5 or not time(9,0)<=now.time()<=time(13,35):
-        report["status"]="非一般交易時間，未掃描"
-    else:
-        try:
-            universe,themes=discover()
-            codes=sorted(themes,key=lambda c:(c not in SEED,c))[:120]
-            report.update(universe_count=len(universe),theme_candidates=len(themes),
-                scanned_count=len(codes),coverage="最多120檔AI題材候選，不是全部股票逐檔抓盤中行情")
-            with ThreadPoolExecutor(max_workers=4) as pool:
-                jobs={pool.submit(scan,universe[c],themes[c],now):c for c in codes}
-                for job in as_completed(jobs):
-                    try:
-                        item=job.result()
-                        if item:report["candidates"].append(item)
-                    except Exception as exc:report["errors"][jobs[job]]=str(exc)
-            report["candidates"].sort(key=lambda x:x["above_ma20_pct"],reverse=True)
-            report["candidates"]=report["candidates"][:5]
-            report["status"]="完成" if len(report["errors"])<len(codes) else "行情全面失敗"
-        except Exception as exc:report["status"]="資料來源失敗";report["fatal_error"]=str(exc)
+        print("非一般交易時間，保留上一份盤中報告")
+        return
+    try:
+        universe,themes=discover()
+        codes=sorted(themes,key=lambda c:(c not in SEED,c))[:120]
+        report.update(universe_count=len(universe),theme_candidates=len(themes),
+            scanned_count=len(codes),coverage="最多120檔AI題材候選，不是全部股票逐檔抓盤中行情")
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            jobs={pool.submit(scan,universe[c],themes[c],now):c for c in codes}
+            for job in as_completed(jobs):
+                try:
+                    item=job.result()
+                    if item:report["candidates"].append(item)
+                except Exception as exc:report["errors"][jobs[job]]=str(exc)
+        report["candidates"].sort(key=lambda x:x["above_ma20_pct"],reverse=True)
+        report["candidates"]=report["candidates"][:5]
+        report["status"]="完成" if len(report["errors"])<len(codes) else "行情全面失敗"
+    except Exception as exc:report["status"]="資料來源失敗";report["fatal_error"]=str(exc)
     Path("reports").mkdir(exist_ok=True)
     Path("reports/ai_recommend_latest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False,indent=2))
