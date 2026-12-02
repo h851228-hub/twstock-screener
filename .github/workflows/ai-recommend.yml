@@ -20,12 +20,25 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
+      - name: 核對台股交易日
+        id: calendar
+        env:
+          EXTRA_CLOSURES: ${{ vars.TW_EXTRA_CLOSURES }}
+        run: python ai_sessions.py calendar
       - name: 執行選股
+        if: steps.calendar.outputs.open == 'true'
         id: scan
         continue-on-error: true
-        run: python ai_recommend.py
+        run: |
+          result=0
+          python ai_recommend.py || result=$?
+          path=reports/ai_recommend_latest.json
+          if [ -f "$path" ] && { ! git diff --quiet -- "$path" || ! git ls-files --error-unmatch "$path" >/dev/null 2>&1; }; then
+            echo "updated=true" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$result"
       - name: 顯示報告
-        if: always()
+        if: steps.scan.outputs.updated == 'true'
         run: |
           if [ -f reports/ai_recommend_latest.json ]; then
             echo '## AI 題材推薦觀察報告' >> "$GITHUB_STEP_SUMMARY"
@@ -34,13 +47,13 @@ jobs:
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: steps.scan.outputs.updated == 'true'
         with:
           name: ai-recommend-report
           path: reports/ai_recommend_latest.json
           retention-days: 30
       - name: 發布報告供手機看板讀取
-        if: always()
+        if: steps.scan.outputs.updated == 'true'
         run: |
           if [ ! -f reports/ai_recommend_latest.json ]; then exit 0; fi
           git config user.name "github-actions[bot]"
