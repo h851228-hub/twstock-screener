@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from ai_recommend import SEED, TZ, bars, discover
+from ai_recommend import SEED, TZ, discover
 
 CALENDAR = "https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule"
 TWSE = "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX"
@@ -141,23 +141,54 @@ def official(market, day):
     return result
 
 
+def historical_candles(code, market, basis):
+    symbol = f"{code}.{market}"
+    chart = fetch(YAHOO + symbol, interval="1d", range="6mo").json()["chart"]["result"][0]
+    quotes = chart["indicators"]["quote"][0]
+    history = {}
+    for index, timestamp in enumerate(chart["timestamp"]):
+        day = datetime.fromtimestamp(timestamp, TZ).date()
+        if day >= basis:
+            continue
+        raw_close = quotes["close"][index]
+        if raw_close is None or number(raw_close) <= 0:
+            continue
+        candle = {"date": day.isoformat(), "close": number(raw_close)}
+        for key in ("open", "high", "low", "volume"):
+            values = quotes.get(key) or []
+            value = values[index] if index < len(values) else None
+            candle[key] = number(value) if value is not None else None
+        history[day] = candle
+    return history
+
+
+def chart_points(history, latest):
+    points = [history[day] for day in sorted(history)][-48:] + [latest]
+    prices = [point["close"] for point in points]
+    visible = []
+    for index in range(max(0, len(points) - 30), len(points)):
+        averages = {f"ma{n}": round(sum(prices[index + 1 - n:index + 1]) / n, 2)
+                    for n in (5, 10, 20) if index + 1 >= n}
+        visible.append({**points[index], **averages})
+    return visible
+
+
 def stock(item, theme, basis, closes, previous, mode):
     code, market = item["code"], item["market"]
     if code not in closes[market]:
         raise ValueError("缺指定日期官方收盤及成交量")
     close, volume, opening, high, low = closes[market][code]
-    history = {stamp.date(): (price, shares) for stamp, price, shares in
-               bars(code, market, "1d", "3mo") if stamp.date() < basis}
+    history = historical_candles(code, market, basis)
     if len(history) < 19 or previous not in history:
         raise ValueError("歷史日 K 不足或缺前一交易日")
     prior = [history[day] for day in sorted(history)[-19:]]
-    ma = {n: (sum(price for price, _ in prior[-(n - 1):]) + close) / n for n in (5, 10, 20)}
+    ma = {n: (sum(candle["close"] for candle in prior[-(n - 1):]) + close) / n for n in (5, 10, 20)}
     if not all(close > average for average in ma.values()):
         return None
-    vols = [shares for _, shares in prior[-5:]]
-    ratio = volume / (sum(vols) / 5) if all(v > 0 for v in vols) else None
+    vols = [candle["volume"] for candle in prior[-5:]]
+    ratio = volume / (sum(vols) / 5) if all(v is not None and v > 0 for v in vols) else None
     extension = (close / ma[20] - 1) * 100
-    change = (close / history[previous][0] - 1) * 100
+    change = (close / history[previous]["close"] - 1) * 100
     risk = ["股價跌破本報告基準日低點或 MA5 時，取消觀察"]
     if extension >= 10:
         risk.append("距 MA20 已逾 10%，留意乖離")
@@ -167,7 +198,9 @@ def stock(item, theme, basis, closes, previous, mode):
         risk.append("成交量低於前五日均量")
     if close < opening:
         risk.append("收盤低於開盤，留意賣壓")
-    return {**item, **theme, "price": close, "volume": volume, "open": opening, "high": high, "low": low,
+    latest = {"date": basis.isoformat(), "open": opening, "high": high, "low": low,
+              "close": close, "volume": volume}
+    return {**item, **theme, "candles": chart_points(history, latest), "price": close, "volume": volume, "open": opening, "high": high, "low": low,
             "quote_date": basis.isoformat(), "quote_time": datetime.combine(basis, time(13, 30), TZ).isoformat(),
             "source": ("TWSE" if market == "TW" else "TPEx") + " 正式日行情；Yahoo Finance 歷史未還原日 K",
             "source_url": TWSE if market == "TW" else TPEX,

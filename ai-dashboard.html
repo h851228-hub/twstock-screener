@@ -21,6 +21,8 @@ small{color:#9aacc5;line-height:1.7}button{border:0;border-radius:10px;padding:1
 nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 nav button[aria-pressed="false"]{background:#283954}
 .source{border-top:1px solid #2c3b53;padding:10px 0;overflow-wrap:anywhere}
+.chart{margin-top:12px}.chart summary{cursor:pointer;color:#9bc3ff;padding:8px 0}
+.chart canvas{display:block;width:100%;height:315px}.chart label{display:block;color:#b9c8dc;margin:6px 0}.chart input{width:100%}
 .source ul{margin:5px 0;padding-left:22px}
 a{color:#9bc3ff}#status{margin-top:10px;line-height:1.6}
 </style></head><body><main>
@@ -67,12 +69,74 @@ function showContext(d){
   (sources?`<h2>資料來源與時間</h2>${sources}`:"")+
   (errors.length?`<details><summary>個股或資料來源錯誤（${errors.length}）</summary><ul>${errors.map(([code,e])=>`<li>${esc(code)} · ${esc(e)}</li>`).join("")}</ul></details>`:"");
 }
+function renderChart(detail, points){
+ const canvas=detail.querySelector("canvas"), info=detail.querySelector("output"), slider=detail.querySelector("input");
+ const colors={ma5:"#fbd36f",ma10:"#81c8ff",ma20:"#c5a5ff"};
+ const valid=p=>[p.open,p.high,p.low,p.close].every(Number.isFinite);
+ slider.max=points.length-1;
+ slider.value=slider.max;
+ function draw(){
+  if(!detail.open || !canvas.clientWidth)return;
+  const width=canvas.clientWidth,height=canvas.clientHeight,scale=devicePixelRatio||1;
+  canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
+  const ctx=canvas.getContext("2d");
+  ctx.scale(scale,scale);
+  const left=5,right=width-52,top=13,bottom=height-94,volumeBottom=height-22;
+  const extremes=points.flatMap(p=>[p.low,p.high,p.close,p.ma5,p.ma10,p.ma20]).filter(Number.isFinite);
+  const min=Math.min(...extremes),max=Math.max(...extremes),spread=max-min||1;
+  const y=value=>bottom-(value-min)/spread*(bottom-top);
+  const step=(right-left)/points.length, x=i=>left+(i+.5)*step;
+  const maxVolume=Math.max(1,...points.map(p=>p.volume||0));
+  ctx.font="11px sans-serif";
+  for(let tick=0;tick<=4;tick++){
+   const value=min+spread*tick/4, line=y(value);
+   ctx.strokeStyle="#324159";ctx.beginPath();ctx.moveTo(left,line);ctx.lineTo(right,line);ctx.stroke();
+   ctx.fillStyle="#aebed4";ctx.fillText(value.toFixed(value>=100?0:2),right+4,line+4);
+  }
+  points.forEach((p,i)=>{
+   const px=x(i),half=Math.max(1,step*.29);
+   const color=!valid(p)?"#879bb6":p.close>=p.open?"#ff7881":"#6fdfab";
+   ctx.fillStyle=ctx.strokeStyle=color;
+   if(valid(p)){
+    ctx.beginPath();ctx.moveTo(px,y(p.high));ctx.lineTo(px,y(p.low));ctx.stroke();
+    ctx.fillRect(px-half,Math.min(y(p.open),y(p.close)),2*half,Math.max(1,Math.abs(y(p.open)-y(p.close))));
+   }
+   if(Number.isFinite(p.volume)){
+    const bar=p.volume/maxVolume*48;
+    ctx.fillRect(px-half,volumeBottom-bar,2*half,bar);
+   }
+  });
+  for(const [key,color] of Object.entries(colors)){
+   ctx.strokeStyle=color;ctx.beginPath();let connected=false;
+   points.forEach((p,i)=>{
+    if(!Number.isFinite(p[key])){connected=false;return;}
+    if(connected)ctx.lineTo(x(i),y(p[key]));else ctx.moveTo(x(i),y(p[key]));
+    connected=true;
+   });
+   ctx.stroke();
+  }
+  const index=Number(slider.value), selected=points[index];
+  ctx.strokeStyle="#d0dced";ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x(index),top);ctx.lineTo(x(index),volumeBottom);ctx.stroke();
+  ctx.fillStyle="#aebed4";ctx.fillText(points[0].date.slice(5),left, height-4);
+  ctx.fillText(points.at(-1).date.slice(5),Math.max(left,right-32),height-4);
+  const value=n=>Number.isFinite(n)?n.toLocaleString("zh-TW"):"缺資料";
+  info.textContent=`${selected.date}　開 ${value(selected.open)}　高 ${value(selected.high)}　低 ${value(selected.low)}　收 ${value(selected.close)}　量 ${value(selected.volume)} 股　MA5 ${value(selected.ma5)}　MA10 ${value(selected.ma10)}　MA20 ${value(selected.ma20)}`;
+  slider.setAttribute("aria-valuetext",selected.date);
+ }
+ slider.addEventListener("input",draw);
+ detail.addEventListener("toggle",draw);
+ let observer=new ResizeObserver(draw);observer.observe(canvas);
+ return ()=>observer.disconnect();
+}
+let disconnectCharts=[];
 async function load(){
  const turn=++request, current=mode, intraday=current==="intraday";
  $("stats").hidden=!intraday;
  $("stats").style.display=intraday?"":"none";
  $("actions").href="https://github.com/h851228-hub/twstock-screener/actions/workflows/"+(intraday?"ai-recommend.yml":"ai-sessions.yml");
  $("status").textContent="";
+ disconnectCharts.forEach(disconnect=>disconnect());
+ disconnectCharts=[];
  $("stocks").textContent="正在讀取…";
  $("context").hidden=true;
  $("universe").textContent=$("scanned").textContent="—";
@@ -105,9 +169,19 @@ async function load(){
    ${intraday?"":`<br>漲跌 ${esc(x.change_pct)}% · 成交 ${esc(x.volume)} 股 · 五日均量比 ${esc(x.volume_ratio??"缺資料")}
    <br>開 ${esc(x.open)} · 高 ${esc(x.high)} · 低 ${esc(x.low)}`}
    <br>AI 依據：${esc(x.evidence)}<br>資料：${link(x.source_url,x.source)}</small>
+   ${!intraday?`<details class="chart"><summary>日 K 線與成交量</summary>${x.candles?.length?`
+   <canvas role="img" aria-label="日 K 線、移動平均線及成交量"></canvas>
+   <label>選擇交易日<input type="range" min="0" step="1"></label><output></output>
+   <p><small>紅漲綠跌 · <span style="color:#fbd36f">MA5</span> · <span style="color:#81c8ff">MA10</span> · <span style="color:#c5a5ff">MA20</span><br>歷史日 K 採 Yahoo Finance 未還原行情。最新一根採正式收盤行情。</small></p>`:`<p>此份報告沒有 K 線資料，下一次產生新版報告後即可查看。</p>`}</details>`:""}
    ${x.watch?`<p>${esc(x.watch)}</p>`:""}
    ${x.risks?.length?`<small>${x.risks.map(esc).join(" · ")}</small>`:""}</article>`).join("")
    :'<p class="sub">本次沒有有效候選名單。可能是非交易時段、資料來源失敗，或無符合條件股票；請查看狀態與執行紀錄。</p>';
+  if(!intraday){
+   const cards=$("stocks").querySelectorAll(".chart");
+   stocks.forEach((stock,i)=>{
+    if(stock.candles?.length)disconnectCharts.push(renderChart(cards[i],stock.candles));
+   });
+  }
  }catch(e){if(turn!==request)return;$("stamp").textContent="無法讀取已發布報告";$("status").innerHTML='<span class="bad">'+esc(e.message)+'</span>';
  $("stocks").textContent="這個時段尚無可讀取的報告，請查看 GitHub 執行紀錄。";}
 }
