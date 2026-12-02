@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220"><title>台股 AI 候選股看板</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif}
+*{box-sizing:border-box}body{background:#0b1220;color:#e5edf8;margin:0;padding:20px 14px}
+main{max-width:760px;margin:auto}h1{font-size:25px;margin:10px 0 4px}
+.sub{color:#9aacc5;font-size:13px}.panel{background:#152238;border:1px solid #2c3b53;border-radius:16px;padding:16px;margin:16px 0}
+.pill{display:inline-block;border-radius:20px;background:#283954;padding:5px 10px;font-size:12px}
+.good{color:#7ee2ae}.warn{color:#ffce75}.bad{color:#ff9090}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stats .panel{margin:0}
+.number{font-size:23px;font-weight:700;margin-top:5px}
+.stock{border-top:1px solid #2c3b53;padding:15px 0}
+.stock:first-child{border-top:0}.head{display:flex;justify-content:space-between;align-items:start}
+.name{font-size:20px;font-weight:700}.code{color:#9aacc5}
+.price{font-size:23px;font-weight:700;text-align:right}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.metric{background:#0c1729;padding:10px;border-radius:10px;font-size:12px;color:#9aacc5}
+.metric b{display:block;color:#e5edf8;font-size:16px;margin-top:3px}
+small{color:#9aacc5;line-height:1.7}button{border:0;border-radius:10px;padding:10px 15px;background:#346fe8;color:white;font-size:15px}
+a{color:#9bc3ff}#status{margin-top:10px;line-height:1.6}
+</style></head><body><main>
+<h1>台股 AI 候選股</h1><div class="sub">三均線盤中觀察 · 免費自動化研究工具</div>
+<div class="panel"><div id="stamp">正在讀取最新報告…</div><div id="status"></div><p><button onclick="load()">重新整理</button></p>
+<small>非即時串流。每個交易日預定 09:15、11:15、13:15 更新；GitHub 排程可能延遲。請以每檔報價時間為準。</small></div>
+<div class="stats"><div class="panel"><div class="sub">全市場公司數</div><div class="number" id="universe">—</div></div>
+<div class="panel"><div class="sub">本次掃描候選數</div><div class="number" id="scanned">—</div></div></div>
+<div class="panel"><h2 style="margin:0 0 10px;font-size:19px">前五名觀察候選</h2><div id="stocks">尚未取得資料</div></div>
+<div class="panel"><strong>判讀與風險</strong><p><small>篩選規則：股價分別高於 MA5、MA10、MA20，排序依高於 MA20 的百分比。這不是綜合基本面、籌碼或風險報酬的買進評分。AI 題材依人工名單及重大訊息關鍵字初步辨識，尚需核實。若報告過期、非交易時段或資料來源失敗，不應視為即時推薦。</small></p>
+<a href="https://github.com/h851228-hub/twstock-screener/actions/workflows/ai-recommend.yml">查看 GitHub 執行紀錄</a></div>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmt(t){if(!t)return"未知";let d=new Date(t);return Number.isNaN(d.valueOf())?esc(t):d.toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false});}
+async function load(){
+ $("stamp").textContent="正在更新…";
+ try{
+  const r=await fetch("./reports/ai_recommend_latest.json?t="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw Error("尚無已發布的選股報告（HTTP "+r.status+"）");
+  const d=await r.json();const age=(Date.now()-new Date(d.generated_at).getTime())/60000;
+  const stale=!Number.isFinite(age)||age>45||age< -5;
+  $("stamp").textContent="報告產生： "+fmt(d.generated_at);
+  $("status").innerHTML='<span class="'+(stale?"bad":d.status==="完成"?"good":"warn")+'">'+
+    esc(stale?"資料已過期／非即時":d.status||"狀態未知")+"</span>"+
+    (d.fatal_error?"<p>"+esc(d.fatal_error)+"</p>":"");
+  $("universe").textContent=d.universe_count??"—";
+  $("scanned").textContent=d.scanned_count??"—";
+  const stocks=Array.isArray(d.candidates)?d.candidates:[];
+  $("stocks").innerHTML=stocks.length?stocks.map((x,i)=>`
+   <article class="stock"><div class="head"><div><div class="name">${i+1}. ${esc(x.name)}</div>
+   <div class="code">${esc(x.code)} · ${esc(x.market)} · ${esc(x.theme)}</div></div>
+   <div><div class="price">${esc(x.price)}</div><small>高於 MA20 ${esc(x.above_ma20_pct)}%</small></div></div>
+   <div class="metrics">${[5,10,20].map(n=>`<div class="metric">MA${n}<b>${esc(x["ma"+n])}</b></div>`).join("")}</div>
+   <small>報價時間：${fmt(x.quote_time)}<br>AI 依據：${esc(x.evidence)}<br>資料：${esc(x.source)}</small></article>`).join("")
+   :'<p class="sub">本次沒有有效候選名單。可能是非交易時段、資料來源失敗，或無符合條件股票；請查看狀態與執行紀錄。</p>';
+ }catch(e){$("stamp").textContent="無法讀取已發布報告";$("status").innerHTML='<span class="bad">'+esc(e.message)+'</span>';
+ $("stocks").textContent="尚未發布資料。請先完成 GitHub Pages 及報告自動提交設定。";}
+}
+load();
+</script></body></html>
