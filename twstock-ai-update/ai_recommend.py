@@ -1,0 +1,100 @@
+import json, re, math
+from datetime import datetime, time
+from zoneinfo import ZoneInfo
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+import requests
+
+TZ=ZoneInfo("Asia/Taipei")
+S=requests.Session()
+S.headers.update({"User-Agent":"Mozilla/5.0"})
+SEED={"2330":"AI晶片","2308":"電源","2317":"AI伺服器","2383":"PCB材料","2368":"PCB","3037":"PCB","3017":"散熱","3324":"散熱","3653":"散熱","6510":"半導體測試","3443":"ASIC","3661":"ASIC","6669":"AI伺服器","3231":"AI伺服器","2376":"AI伺服器","2356":"AI伺服器","2454":"AI晶片","3013":"機構件","8299":"網通","6274":"散熱"}
+KEY=re.compile(r"人工智慧|生成式AI|AI伺服器|AI晶片|GPU|ASIC|HPC|高效能運算|CoWoS|HBM|液冷",re.I)
+
+def api(url):
+    r=S.get(url,timeout=25);r.raise_for_status()
+    data=r.json()
+    if not isinstance(data,list):raise ValueError("官方資料格式異常")
+    return data
+
+def discover():
+    markets=[("TW","https://openapi.twse.com.tw/v1/opendata/t187ap03_L","https://openapi.twse.com.tw/v1/opendata/t187ap04_L"),
+             ("TWO","https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O","https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O")]
+    universe={};themes={}
+    for market,roster,announcements in markets:
+        for row in api(roster):
+            code=str(row.get("公司代號","")).strip()
+            if re.fullmatch(r"[1-9][0-9]{3}",code):
+                universe[code]={"code":code,"name":str(row.get("公司簡稱") or row.get("公司名稱") or ""),"market":market}
+        try:
+            for row in api(announcements):
+                code=str(row.get("公司代號","")).strip()
+                headline=str(row.get("主旨") or row.get("主旨 ") or "")
+                if code in universe and universe[code]["market"]==market and KEY.search(headline):
+                    themes[code]={"theme":"AI公告關鍵字","evidence":headline[:90],"confidence":"待人工核實"}
+        except Exception as exc:
+            print("公告來源暫不可用",market,exc)
+    if len(universe)<1000:raise ValueError("上市櫃股票名冊不足")
+    for code,category in SEED.items():
+        if code in universe:themes[code]={"theme":category,"evidence":"人工初始主題名單","confidence":"待覆核"}
+    return universe,themes
+
+def bars(code,market,interval,period):
+    r=S.get("https://query1.finance.yahoo.com/v8/finance/chart/"+code+"."+market,
+        params={"interval":interval,"range":period},timeout=18)
+    r.raise_for_status();data=r.json()["chart"]
+    if not data.get("result"):raise ValueError("無行情")
+    x=data["result"][0];q=x["indicators"]["quote"][0]
+    return [(datetime.fromtimestamp(t,TZ),float(v),float(q["volume"][i] or 0))
+        for i,t in enumerate(x.get("timestamp") or [])
+        if (v:=q["close"][i]) is not None and math.isfinite(float(v)) and v>0]
+
+def scan(item,theme,now):
+    code=item["code"];market=item["market"]
+    minute=[b for b in bars(code,market,"1m","1d") if b[0].date()==now.date() and b[0]<=now]
+    if not minute:raise ValueError("無當日盤中報價")
+    stamp,price,_=minute[-1];age=(now-stamp).total_seconds()/60
+    if not 0<=age<=10:raise ValueError("報價過期")
+    daily=[b for b in bars(code,market,"1d","3mo") if b[0].date()<now.date()]
+    if len(daily)<20:raise ValueError("完整日K不足")
+    closes=[b[1] for b in daily]
+    ma={n:(sum(closes[-(n-1):])+price)/n for n in (5,10,20)}
+    if not all(price>ma[n] for n in ma):return None
+    return {**item,**theme,"price":round(price,2),
+        **{"ma"+str(n):round(ma[n],2) for n in ma},
+        "above_ma20_pct":round((price/ma[20]-1)*100,2),
+        "intraday_volume":int(sum(b[2] for b in minute)),
+        "quote_time":stamp.isoformat(),"source":"Yahoo Finance chart API",
+        "note":"技術觀察候選，非買進建議"}
+
+def main():
+    now=datetime.now(TZ)
+    report={"generated_at":now.isoformat(),"scope":"上市櫃全市場公司名冊",
+            "selection":"AI人工主題清單及官方公告關鍵字，需核實供應鏈",
+            "rule":"盤中價格分別高於MA5、MA10、MA20",
+            "candidates":[],"errors":{}}
+    if now.weekday()>=5 or not time(9,0)<=now.time()<=time(13,35):
+        print("非一般交易時間，保留上一份盤中報告")
+        return
+    try:
+        universe,themes=discover()
+        codes=sorted(themes,key=lambda c:(c not in SEED,c))[:120]
+        report.update(universe_count=len(universe),theme_candidates=len(themes),
+            scanned_count=len(codes),coverage="最多120檔AI題材候選，不是全部股票逐檔抓盤中行情")
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            jobs={pool.submit(scan,universe[c],themes[c],now):c for c in codes}
+            for job in as_completed(jobs):
+                try:
+                    item=job.result()
+                    if item:report["candidates"].append(item)
+                except Exception as exc:report["errors"][jobs[job]]=str(exc)
+        report["candidates"].sort(key=lambda x:x["above_ma20_pct"],reverse=True)
+        report["candidates"]=report["candidates"][:5]
+        report["status"]="完成" if len(report["errors"])<len(codes) else "行情全面失敗"
+    except Exception as exc:report["status"]="資料來源失敗";report["fatal_error"]=str(exc)
+    Path("reports").mkdir(exist_ok=True)
+    Path("reports/ai_recommend_latest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps(report,ensure_ascii=False,indent=2))
+    if report["status"] in ("行情全面失敗","資料來源失敗"):raise SystemExit(1)
+
+if __name__=="__main__":main()
