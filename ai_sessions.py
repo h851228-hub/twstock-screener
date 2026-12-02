@@ -68,11 +68,23 @@ def holidays(year):
         except (requests.RequestException, KeyError, ValueError):
             continue
     api = "https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule"
-    data = fetch(api).json()
-    result = closed_dates(((row["Date"], row["Name"]) for row in data), year)
-    if result is None:
-        raise ValueError(f"無法核實 {year} 年交易日曆")
-    return result
+    try:
+        data = fetch(api).json()
+        result = closed_dates(((row["Date"], row["Name"]) for row in data), year)
+        if result is not None:
+            return result
+    except (requests.RequestException, KeyError, ValueError):
+        pass
+    # Official fallback when TWSE's endpoint rolls over to next year's calendar.
+    # 2026: https://www.tpex.org.tw/storage/eb_data/11411/114007545811-1.pdf
+    # 2027: https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule
+    published = {
+        2026: "01-01 02-12 02-13 02-16 02-17 02-18 02-19 02-20 02-27 04-03 04-06 05-01 06-19 09-25 09-28 10-09 10-26 12-25",
+        2027: "01-01 02-02 02-03 02-04 02-05 02-08 02-09 02-10 03-01 04-05 04-06 04-30 06-09 09-15 09-28 10-11 10-25 12-24 12-31",
+    }
+    if year in published:
+        return {date.fromisoformat(f"{year}-{day}") for day in published[year].split()}
+    raise ValueError(f"無法核實 {year} 年交易日曆")
 
 
 def trading_day(day):
