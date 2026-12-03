@@ -34,7 +34,7 @@ a{color:#9bc3ff}#status{margin-top:10px;line-height:1.6}
 </nav>
 <div class="panel"><label id="slot-control">盤中時段
 <select id="slot"><option value="">最新</option><option value="0915">09:15</option><option value="1115">11:15</option><option value="1315">13:15</option></select>
-</label><div id="stamp" aria-live="polite">正在讀取最新報告…</div><div id="status"></div><p><button onclick="load()">重新整理</button></p>
+</label><div id="stamp" aria-live="polite">正在讀取最新報告…</div><div id="status"></div><p><button onclick="load();loadQuant()">重新整理</button></p>
 <small>預定於台股交易日更新，GitHub 排程可能延遲。請核對報告交易日與資料時間。</small></div>
 <div class="stats" id="stats"><div class="panel"><div class="sub">全市場公司數</div><div class="number" id="universe">—</div></div>
 <div class="panel"><div class="sub">本次掃描候選數</div><div class="number" id="scanned">—</div></div></div>
@@ -42,6 +42,11 @@ a{color:#9bc3ff}#status{margin-top:10px;line-height:1.6}
 <section class="panel" id="context" hidden></section>
 <div class="panel"><strong>判讀與風險</strong><p><small>篩選規則：股價分別高於 MA5、MA10、MA20，排序依高於 MA20 的百分比。這不是綜合基本面、籌碼或風險報酬的買進評分。AI 題材依人工名單及重大訊息關鍵字初步辨識，尚需核實。若報告過期、非交易時段或資料來源失敗，不應視為即時推薦。</small></p>
 <a id="actions" href="https://github.com/h851228-hub/twstock-screener/actions/workflows/ai-recommend.yml">查看 GitHub 執行紀錄</a></div>
+<section class="panel" aria-labelledby="quant-title">
+<h2 id="quant-title">客觀量化候選</h2>
+<p class="sub">上市普通股依既有六面向總分排名。這份全市場名單涵蓋各產業。</p>
+<div id="quant" aria-live="polite">正在讀取量化名單…</div>
+</section>
 </main><script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -131,6 +136,53 @@ function renderChart(detail, points){
  return ()=>observer.disconnect();
 }
 let disconnectCharts=[];
+function csvRows(raw){
+ const rows=[];let row=[],cell="",quoted=false;
+ for(let i=0;i<raw.length;i++){
+  const c=raw[i];
+  if(c==='"'){
+   if(quoted&&raw[i+1]==='"'){cell+='"';i++;}
+   else quoted=!quoted;
+  }else if(!quoted&&c===','){row.push(cell);cell="";}
+  else if(!quoted&&c==='\n'){rows.push([...row,cell.replace(/\r$/,"")]);row=[];cell="";}
+  else cell+=c;
+ }
+ if(row.length||cell)rows.push([...row,cell.replace(/\r$/,"")]);
+ return rows;
+}
+let quantRequest=0;
+async function loadQuant(){
+ const turn=++quantRequest, target=$("quant");
+ try{
+  const path="picks.csv?t="+Date.now();
+  let response;
+  try{
+   response=await fetch("https://raw.githubusercontent.com/h851228-hub/twstock-screener/main/"+path,
+    {cache:"no-store",signal:AbortSignal.timeout(7000)});
+  }catch{}
+  if(!response?.ok)response=await fetch("./"+path,{cache:"no-store"});
+  if(!response.ok)throw Error("量化資料暫時無法讀取");
+  const [headers,...rows]=csvRows((await response.text()).replace(/^\uFEFF/,""));
+  const required=["交易日","名次","代號","名稱","收盤","總分"];
+  if(!headers||!required.every(key=>headers.includes(key)))throw Error("量化資料欄位不完整");
+  const stocks=rows.map(row=>Object.fromEntries(headers.map((key,i)=>[key,row[i]??""])))
+   .filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x["交易日"])&&x["交易日"]<=dateTW()&&
+    /^\d{4}$/.test(x["代號"])&&x["總分"]&&Number.isFinite(Number(x["總分"]))&& /^[1-3]$/.test(x["名次"]));
+  const latest=stocks.map(x=>x["交易日"]).sort().at(-1);
+  if(!latest)throw Error("尚無可用排名");
+  const picks=stocks.filter(x=>x["交易日"]===latest).sort((a,b)=>a["名次"]-b["名次"]).slice(0,3);
+  if(turn!==quantRequest)return;
+  target.innerHTML=`<p class="sub">排名交易日 ${esc(latest)}${latest!==dateTW()?" · 最近一份已發布排名":""} · 依總分列前 ${picks.length} 檔</p>`+
+   picks.map(x=>`<article class="stock"><div class="head">
+   <div><strong>${esc(x["名次"])}. ${esc(x["名稱"])}</strong> <span class="code">${esc(x["代號"])}</span></div>
+   <strong>${esc(x["總分"])} 分</strong></div>
+   <small>收盤 ${esc(x["收盤"]||"—")} · ${["技術","基本","籌碼","大戶","輿論"].map(k=>esc(k)+" "+esc(x[k]||"—")).join(" · ")}</small>
+   ${x["旗標"]?`<p class="sub">${esc(x["旗標"])}</p>`:""}</article>`).join("")+
+   '<a href="https://github.com/h851228-hub/twstock-screener/blob/main/picks.csv">查看量化排名原始資料</a>';
+ }catch(error){
+  if(turn===quantRequest)target.textContent=error.message;
+ }
+}
 async function load(){
  const turn=++request, current=mode, intraday=current==="intraday";
  $("slot-control").hidden=!intraday;
@@ -173,7 +225,7 @@ async function load(){
    <small>${intraday?"報價時間":"正式收盤時間"}：${fmt(x.quote_time)}
    ${intraday?"":`<br>漲跌 ${esc(x.change_pct)}% · 成交 ${esc(x.volume)} 股 · 五日均量比 ${esc(x.volume_ratio??"缺資料")}
    <br>開 ${esc(x.open)} · 高 ${esc(x.high)} · 低 ${esc(x.low)}`}
-   <br>AI 依據：${esc(x.evidence)}<br>資料：${link(x.source_url,x.source)}</small>
+   <br>AI 題材依據：${esc(x.evidence)}<br>資料：${link(x.source_url,x.source)}</small>
    ${!intraday?`<details class="chart"><summary>日 K 線與成交量</summary>${x.candles?.length?`
    <canvas role="img" aria-label="日 K 線、移動平均線及成交量"></canvas>
    <label>選擇交易日<input type="range" min="0" step="1"></label><output></output>
@@ -197,4 +249,5 @@ document.querySelectorAll("nav button").forEach(button=>button.addEventListener(
 }));
 $("slot").addEventListener("change",load);
 load();
+loadQuant();
 </script></body></html>
