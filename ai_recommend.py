@@ -1,8 +1,7 @@
-import json, re, math
+import os, re, math
 from datetime import datetime, time
 from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from pathlib import Path
 import requests
 
 TZ=ZoneInfo("Asia/Taipei")
@@ -67,22 +66,24 @@ def scan(item,theme,now):
         "quote_time":stamp.isoformat(),"source":"Yahoo Finance chart API",
         "note":"技術觀察候選，非買進建議"}
 
-def main():
-    now=datetime.now(TZ)
-    report={"generated_at":now.isoformat(),"scope":"上市櫃全市場公司名冊",
+def run(now, scheduled):
+    from ai_sessions import archive_path, save
+
+    if archive_path("recommend", scheduled).exists():
+        return
+    cutoff = min(now, scheduled)
+    report_day = scheduled.date()
+    report={"generated_at":now.isoformat(),"scheduled_at":scheduled.isoformat(),"trade_date":report_day.isoformat(),"scope":"上市櫃全市場公司名冊",
             "selection":"AI人工主題清單及官方公告關鍵字，需核實供應鏈",
             "rule":"盤中價格分別高於MA5、MA10、MA20",
             "candidates":[],"errors":{}}
-    if now.weekday()>=5 or not time(9,0)<=now.time()<=time(13,35):
-        print("非一般交易時間，保留上一份盤中報告")
-        return
     try:
         universe,themes=discover()
         codes=sorted(themes,key=lambda c:(c not in SEED,c))[:120]
         report.update(universe_count=len(universe),theme_candidates=len(themes),
             scanned_count=len(codes),coverage="最多120檔AI題材候選，不是全部股票逐檔抓盤中行情")
         with ThreadPoolExecutor(max_workers=4) as pool:
-            jobs={pool.submit(scan,universe[c],themes[c],now):c for c in codes}
+            jobs={pool.submit(scan,universe[c],themes[c],cutoff):c for c in codes}
             for job in as_completed(jobs):
                 try:
                     item=job.result()
@@ -92,9 +93,21 @@ def main():
         report["candidates"]=report["candidates"][:5]
         report["status"]="完成" if len(report["errors"])<len(codes) else "行情全面失敗"
     except Exception as exc:report["status"]="資料來源失敗";report["fatal_error"]=str(exc)
-    Path("reports").mkdir(exist_ok=True)
-    Path("reports/ai_recommend_latest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(json.dumps(report,ensure_ascii=False,indent=2))
-    if report["status"] in ("行情全面失敗","資料來源失敗"):raise SystemExit(1)
+    if (now - scheduled).total_seconds() > 600:
+        report["status"] = "延遲補發／" + report["status"]
+        report["analysis"] = "分鐘行情以原定時段為準；題材名冊為執行時取得。"
+    save("recommend", report)
 
-if __name__=="__main__":main()
+
+def main():
+    now = datetime.now(TZ)
+    slot = os.environ.get("REPORT_SLOT")
+    if not slot and not time(9) <= now.time() <= time(13, 35):
+        print("請在盤中手動執行，或使用補發流程。")
+        return
+    scheduled = datetime.combine(now.date(), time.fromisoformat(slot), TZ) if slot else now
+    run(now, scheduled)
+
+
+if __name__ == "__main__":
+    main()

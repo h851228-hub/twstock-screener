@@ -320,14 +320,43 @@ def context(day, previous, cutoff):
     return result
 
 
+def archive_path(mode, scheduled):
+    return Path("reports") / scheduled.date().isoformat() / f"{mode}_{scheduled:%H%M}.json"
+
+
 def save(mode, report):
-    folder = Path("reports")
-    folder.mkdir(exist_ok=True)
-    path = folder / f"ai_{mode}_latest.json"
-    temp = path.with_suffix(".tmp")
-    temp.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    temp.replace(path)
-    print(path.read_text(encoding="utf-8"))
+    scheduled = datetime.fromisoformat(report["scheduled_at"])
+    archive = archive_path(mode, scheduled)
+    latest = Path("reports") / f"ai_{mode}_latest.json"
+    payload = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    paths = [archive]
+    old = json.loads(latest.read_text(encoding="utf-8")) if latest.exists() else {}
+    if old.get("scheduled_at", "") <= report["scheduled_at"]:
+        paths.append(latest)
+    for path in paths:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temp = path.with_suffix(".tmp")
+        temp.write_text(payload, encoding="utf-8")
+        temp.replace(path)
+    print(payload)
+
+
+def recover(now):
+    from ai_recommend import run as run_intraday
+
+    day = now.date()
+    if not trading_day(day):
+        return
+    for mode, hour, minute in (("pre", 8, 15), ("recommend", 9, 15), ("recommend", 11, 15),
+                               ("recommend", 13, 15), ("close", 16, 0)):
+        scheduled = datetime.combine(day, time(hour, minute), TZ)
+        if now < scheduled or archive_path(mode, scheduled).is_file():
+            continue
+        if mode == "recommend":
+            run_intraday(now, scheduled)
+        else:
+            run(mode, now)
+
 
 
 def run(mode, now, preview=False):
@@ -337,15 +366,18 @@ def run(mode, now, preview=False):
         return 0
     earliest_close = time(13, 30) if preview else time(16)
     before_close = mode == "close" and now.time() < earliest_close
-    outside_pre = mode == "pre" and not preview and not time(8, 15) <= now.time() < time(9)
+    outside_pre = mode == "pre" and not preview and now.time() < time(8, 15)
     if before_close or outside_pre:
         print("已離開或尚未到達指定時段，本次不更新。")
+        return 0
+    scheduled = datetime.combine(day, time(8, 15) if mode == "pre" else time(16), TZ)
+    if not preview and archive_path(mode, scheduled).is_file():
         return 0
     previous = adjacent(day, -1)
     basis = day if mode == "close" else previous
     prior = adjacent(basis, -1)
     cutoff = min(now, datetime.combine(day, time(8, 15), TZ)) if mode == "pre" else now
-    report = {"generated_at": now.isoformat(), "trade_date": day.isoformat(),
+    report = {"generated_at": now.isoformat(), "scheduled_at": scheduled.isoformat(), "trade_date": day.isoformat(),
               "quote_date": basis.isoformat(), "as_of": cutoff.isoformat(), "mode": mode,
               "candidates": [], "errors": {}, "sources": {},
               "watch_date": (adjacent(day, 1) if mode == "close" else day).isoformat()}
@@ -375,15 +407,13 @@ def run(mode, now, preview=False):
         except Exception as exc:
             entry.update(status="資料缺失", detail=str(exc))
         report["sources"][market] = {**entry, "checked_at": datetime.now(TZ).isoformat()}
-    if not closes and mode == "close":
-        print("兩市場指定日期的官方收盤皆不可用。保留上一份已發布報告。")
-        print(json.dumps(report["sources"], ensure_ascii=False))
-        return 1
     try:
         universe, themes = discover()
     except Exception as exc:
         report["errors"]["AI 題材名冊"] = str(exc)
         universe, themes = {}, {}
+    if not closes:
+        report["errors"]["行情"] = "兩市場指定交易日的官方收盤資料皆無法核實"
     codes = sorted(themes, key=lambda c: (c not in SEED, c))[:120]
     with ThreadPoolExecutor(max_workers=4) as pool:
         jobs = {code: pool.submit(stock, universe[code], themes[code], basis, closes, prior, mode)
@@ -409,6 +439,9 @@ def run(mode, now, preview=False):
     report["status"] = "部分資料缺失" if partial else "完成"
     if mode == "pre" and len(report["candidates"]) < 3:
         report["status"] += "／可驗證候選不足 3 檔"
+    if mode == "pre" and now.time() >= time(9):
+        report["status"] = "開盤後補發／" + report["status"]
+        report["analysis"] = "本報告在開盤後產生，市場與新聞資料以 08:15 為截止點；題材名冊以執行時取得者為準。 " + report["analysis"]
     if preview:
         print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
     else:
@@ -418,10 +451,13 @@ def run(mode, now, preview=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("pre", "close", "calendar"))
+    parser.add_argument("mode", choices=("pre", "close", "calendar", "recover"))
     parser.add_argument("--preview", action="store_true", help="只顯示結果，不寫入看板")
     args = parser.parse_args()
     now = datetime.now(TZ)
+    if args.mode == "recover":
+        recover(now)
+        return
     if args.mode == "calendar":
         if not trading_day(now.date()):
             print("台股休市，保留上一份盤中報告。")

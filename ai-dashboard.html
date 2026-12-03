@@ -32,7 +32,9 @@ a{color:#9bc3ff}#status{margin-top:10px;line-height:1.6}
 <button type="button" data-mode="intraday" aria-pressed="true">09:15／11:15／13:15 盤中</button>
 <button type="button" data-mode="close" aria-pressed="false">16:00 盤後</button>
 </nav>
-<div class="panel"><div id="stamp" aria-live="polite">正在讀取最新報告…</div><div id="status"></div><p><button onclick="load()">重新整理</button></p>
+<div class="panel"><label id="slot-control">盤中時段
+<select id="slot"><option value="">最新</option><option value="0915">09:15</option><option value="1115">11:15</option><option value="1315">13:15</option></select>
+</label><div id="stamp" aria-live="polite">正在讀取最新報告…</div><div id="status"></div><p><button onclick="load()">重新整理</button></p>
 <small>預定於台股交易日更新，GitHub 排程可能延遲。請核對報告交易日與資料時間。</small></div>
 <div class="stats" id="stats"><div class="panel"><div class="sub">全市場公司數</div><div class="number" id="universe">—</div></div>
 <div class="panel"><div class="sub">本次掃描候選數</div><div class="number" id="scanned">—</div></div></div>
@@ -131,6 +133,7 @@ function renderChart(detail, points){
 let disconnectCharts=[];
 async function load(){
  const turn=++request, current=mode, intraday=current==="intraday";
+ $("slot-control").hidden=!intraday;
  $("stats").hidden=!intraday;
  $("stats").style.display=intraday?"":"none";
  $("actions").href="https://github.com/h851228-hub/twstock-screener/actions/workflows/"+(intraday?"ai-recommend.yml":"ai-sessions.yml");
@@ -142,7 +145,9 @@ async function load(){
  $("universe").textContent=$("scanned").textContent="—";
  $("stamp").textContent="正在更新…";
  try{
-  const path="reports/"+files[current]+"?t="+Date.now();
+  const slot=intraday?$("slot").value:"";
+  const file=slot?`${dateTW()}/recommend_${slot}.json`:files[current];
+  const path="reports/"+file+"?t="+Date.now();
   let r;
   try{
    r=await fetch("https://raw.githubusercontent.com/h851228-hub/twstock-screener/main/"+path,
@@ -152,7 +157,7 @@ async function load(){
   if(!r.ok)throw Error("尚無已發布的選股報告（HTTP "+r.status+"）");
   const d=await r.json();if(turn!==request)return;const age=(Date.now()-new Date(d.generated_at).getTime())/60000;
   const stale=intraday?(!Number.isFinite(age)||age>45||age< -5):d.trade_date!==dateTW();
-  $("stamp").textContent="報告產生： "+fmt(d.generated_at)+(d.trade_date?" · 報告交易日 "+d.trade_date:"")+(d.watch_date?" · 觀察日 "+d.watch_date:"");
+  $("stamp").textContent="報告產生： "+fmt(d.generated_at)+(d.scheduled_at?" · 原定 "+fmt(d.scheduled_at):"")+(d.trade_date?" · 報告交易日 "+d.trade_date:"")+(d.watch_date?" · 觀察日 "+d.watch_date:"");
   $("status").innerHTML='<span class="'+(stale?"bad":d.status==="完成"?"good":"warn")+'">'+
     esc((stale?(intraday?"資料已過期／非即時 · ":"歷史報告 · "):"")+(d.status||"狀態未知"))+"</span>"+
     (d.fatal_error?"<p>"+esc(d.fatal_error)+"</p>":"");
@@ -190,5 +195,6 @@ document.querySelectorAll("nav button").forEach(button=>button.addEventListener(
  document.querySelectorAll("nav button").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
  load();
 }));
+$("slot").addEventListener("change",load);
 load();
 </script></body></html>
