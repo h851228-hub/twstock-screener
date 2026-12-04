@@ -434,7 +434,7 @@ def run(mode, now, preview=False):
         report["candidates"].sort(key=lambda x: (abs(x["above_ma20_pct"] - 3), -(x["volume_ratio"] or 0), x["code"]))
     else:
         report["candidates"].sort(key=lambda x: (-x["above_ma20_pct"], x["code"]))
-    report["candidates"] = report["candidates"][:5]
+    report["candidates"] = report["candidates"][:10]
     partial = report["errors"] or any(s["status"] != "可用" for s in report["sources"].values())
     report["status"] = "部分資料缺失" if partial else "完成"
     if mode == "pre" and len(report["candidates"]) < 3:

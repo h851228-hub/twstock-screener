@@ -90,7 +90,7 @@ def run(now, scheduled):
                     if item:report["candidates"].append(item)
                 except Exception as exc:report["errors"][jobs[job]]=str(exc)
         report["candidates"].sort(key=lambda x:x["above_ma20_pct"],reverse=True)
-        report["candidates"]=report["candidates"][:5]
+        report["candidates"]=report["candidates"][:10]
         report["status"]="完成" if len(report["errors"])<len(codes) else "行情全面失敗"
     except Exception as exc:report["status"]="資料來源失敗";report["fatal_error"]=str(exc)
     if (now - scheduled).total_seconds() > 600:
