@@ -795,17 +795,17 @@ def run():
     cand = cand.sort_values("score", ascending=False)
     # 前三名是拿來當投資組合的，同產業三檔不叫分散 —— 產業風險會完全相關。
     # 每個產業只取分數最高的一檔，其餘照樣留在全表裡。
-    seen, picks = set(), []
+    seen, ranked = set(), []
     for c in cand.index:
         ind = cand.at[c, "industry"]
         key = ind if pd.notna(ind) else c
         if key in seen:
             continue
         seen.add(key)
-        picks.append(c)
-        if len(picks) == 3:
+        ranked.append(c)
+        if len(ranked) == 10:
             break
-    cand["pick"] = cand.index.isin(picks)
+    cand["pick"] = cand.index.isin(ranked[:3])
     stage1 = {c: i for i, c in enumerate(df.nlargest(SHORTLIST, "score").index, 1)}
     log(f"      前三名在第一階段代理排序的名次：" +
         "、".join(f"{c}→#{stage1[c]}" for c in cand.head(3).index) +
@@ -825,16 +825,25 @@ def run():
     with open(out, "w", encoding="utf-8") as fh:
         fh.write(page)
     hist = os.path.join(HERE, "picks.csv")
-    new = not os.path.exists(hist)
-    with open(hist, "a", encoding="utf-8", newline="") as fh:
+    headers = ["交易日", "名次", "代號", "名稱", "收盤", "總分",
+               "技術", "基本", "籌碼", "大戶", "輿論", "旗標"]
+    history = []
+    if os.path.exists(hist) and os.path.getsize(hist):
+        with open(hist, encoding="utf-8", newline="") as fh:
+            reader = csv.reader(fh)
+            if next(reader, []) != headers:
+                raise ValueError("歷史排名欄位不符")
+            history = [row for row in reader if row and row[0] != trade_date]
+    temp = hist + ".tmp"
+    with open(temp, "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
-        if new:
-            w.writerow(["交易日", "名次", "代號", "名稱", "收盤", "總分",
-                        "技術", "基本", "籌碼", "大戶", "輿論", "旗標"])
-        for i, (c, r) in enumerate(cand[cand["pick"]].iterrows(), 1):
+        w.writerow(headers)
+        w.writerows(history)
+        for i, (c, r) in enumerate(cand.loc[ranked].iterrows(), 1):
             w.writerow([trade_date, i, c, r["name"], f"{r['close']:.2f}",
                         f"{r['score']*100:.1f}"]
                        + [f"{r[k]*100:.0f}" for k, _ in FACETS] + [r.get("flags", "")])
+    os.replace(temp, hist)
 
     prune_cache()
     log(f"\n完成 → {out}")

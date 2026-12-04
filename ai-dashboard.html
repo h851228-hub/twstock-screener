@@ -44,7 +44,7 @@ a{color:#9bc3ff}#status{margin-top:10px;line-height:1.6}
 <a id="actions" href="https://github.com/h851228-hub/twstock-screener/actions/workflows/ai-recommend.yml">查看 GitHub 執行紀錄</a></div>
 <section class="panel" aria-labelledby="quant-title">
 <h2 id="quant-title">客觀量化候選</h2>
-<p class="sub">上市普通股依既有六面向總分排名。這份全市場名單涵蓋各產業。</p>
+<p class="sub">上市普通股依既有模型總分精選最多 10 檔，每個產業最多一檔。</p>
 <div id="quant" aria-live="polite">正在讀取量化名單…</div>
 </section>
 </main><script>
@@ -167,10 +167,11 @@ async function loadQuant(){
   if(!headers||!required.every(key=>headers.includes(key)))throw Error("量化資料欄位不完整");
   const stocks=rows.map(row=>Object.fromEntries(headers.map((key,i)=>[key,row[i]??""])))
    .filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x["交易日"])&&x["交易日"]<=dateTW()&&
-    /^\d{4}$/.test(x["代號"])&&x["總分"]&&Number.isFinite(Number(x["總分"]))&& /^[1-3]$/.test(x["名次"]));
+    /^\d{4}$/.test(x["代號"])&&x["總分"]&&Number.isFinite(Number(x["總分"]))&& /^(?:[1-9]|10)$/.test(x["名次"]));
   const latest=stocks.map(x=>x["交易日"]).sort().at(-1);
   if(!latest)throw Error("尚無可用排名");
-  const picks=stocks.filter(x=>x["交易日"]===latest).sort((a,b)=>a["名次"]-b["名次"]).slice(0,3);
+  const daily=stocks.filter(x=>x["交易日"]===latest);
+  const picks=[...new Map(daily.map(x=>[x["名次"],x])).values()].sort((a,b)=>a["名次"]-b["名次"]).slice(0,10);
   if(turn!==quantRequest)return;
   target.innerHTML=`<p class="sub">排名交易日 ${esc(latest)}${latest!==dateTW()?" · 最近一份已發布排名":""} · 依總分列前 ${picks.length} 檔</p>`+
    picks.map(x=>`<article class="stock"><div class="head">
