@@ -827,20 +827,21 @@ def run():
     hist = os.path.join(HERE, "picks.csv")
     headers = ["交易日", "名次", "代號", "名稱", "收盤", "總分",
                "技術", "基本", "籌碼", "大戶", "輿論", "旗標"]
+    trade_day = trade_date.isoformat()
     history = []
     if os.path.exists(hist) and os.path.getsize(hist):
         with open(hist, encoding="utf-8", newline="") as fh:
             reader = csv.reader(fh)
             if next(reader, []) != headers:
                 raise ValueError("歷史排名欄位不符")
-            history = [row for row in reader if row and row[0] != trade_date]
+            history = [row for row in reader if row and row[0] != trade_day]
     temp = hist + ".tmp"
     with open(temp, "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(headers)
         w.writerows(history)
         for i, (c, r) in enumerate(cand.loc[ranked].iterrows(), 1):
-            w.writerow([trade_date, i, c, r["name"], f"{r['close']:.2f}",
+            w.writerow([trade_day, i, c, r["name"], f"{r['close']:.2f}",
                         f"{r['score']*100:.1f}"]
                        + [f"{r[k]*100:.0f}" for k, _ in FACETS] + [r.get("flags", "")])
     os.replace(temp, hist)
