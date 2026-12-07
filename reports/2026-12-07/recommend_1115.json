@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-07T12:21:32.162420+08:00",
+  "scheduled_at": "2026-12-07T11:15:00+08:00",
+  "trade_date": "2026-12-07",
+  "scope": "上市櫃全市場公司名冊",
+  "selection": "AI人工主題清單及官方公告關鍵字，需核實供應鏈",
+  "rule": "盤中價格分別高於MA5、MA10、MA20",
+  "candidates": [
+    {
+      "code": "3661",
+      "name": "世芯-KY",
+      "market": "TW",
+      "theme": "ASIC",
+      "evidence": "人工初始主題名單",
+      "confidence": "待覆核",
+      "price": 4175.0,
+      "ma5": 4151.0,
+      "ma10": 3955.5,
+      "ma20": 3796.25,
+      "above_ma20_pct": 9.98,
+      "intraday_volume": 6691184,
+      "quote_time": "2026-12-07T11:15:00+08:00",
+      "source": "Yahoo Finance chart API",
+      "note": "技術觀察候選，非買進建議"
+    },
+    {
+      "code": "3443",
+      "name": "創意",
+      "market": "TW",
+      "theme": "ASIC",
+      "evidence": "人工初始主題名單",
+      "confidence": "待覆核",
+      "price": 6555.0,
+      "ma5": 6487.0,
+      "ma10": 5921.0,
+      "ma20": 6432.25,
+      "above_ma20_pct": 1.91,
+      "intraday_volume": 1931727,
+      "quote_time": "2026-12-07T11:15:00+08:00",
+      "source": "Yahoo Finance chart API",
+      "note": "技術觀察候選，非買進建議"
+    }
+  ],
+  "errors": {},
+  "universe_count": 1092,
+  "theme_candidates": 16,
+  "scanned_count": 16,
+  "coverage": "最多120檔AI題材候選，不是全部股票逐檔抓盤中行情",
+  "status": "延遲補發／完成",
+  "analysis": "分鐘行情以原定時段為準；題材名冊為執行時取得。"
+}
