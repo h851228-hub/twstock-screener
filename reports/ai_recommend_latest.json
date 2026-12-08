@@ -1,11 +1,29 @@
 {
-  "generated_at": "2026-12-08T12:13:43.417953+08:00",
-  "scheduled_at": "2026-12-08T11:15:00+08:00",
+  "generated_at": "2026-12-08T14:11:46.148881+08:00",
+  "scheduled_at": "2026-12-08T13:15:00+08:00",
   "trade_date": "2026-12-08",
   "scope": "上市櫃全市場公司名冊",
   "selection": "AI人工主題清單及官方公告關鍵字，需核實供應鏈",
   "rule": "盤中價格分別高於MA5、MA10、MA20",
-  "candidates": [],
+  "candidates": [
+    {
+      "code": "3661",
+      "name": "世芯-KY",
+      "market": "TW",
+      "theme": "ASIC",
+      "evidence": "人工初始主題名單",
+      "confidence": "待覆核",
+      "price": 4120.0,
+      "ma5": 4111.0,
+      "ma10": 3967.0,
+      "ma20": 3826.75,
+      "above_ma20_pct": 7.66,
+      "intraday_volume": 3361085,
+      "quote_time": "2026-12-08T13:15:00+08:00",
+      "source": "Yahoo Finance chart API",
+      "note": "技術觀察候選，非買進建議"
+    }
+  ],
   "errors": {},
   "universe_count": 1092,
   "theme_candidates": 16,
