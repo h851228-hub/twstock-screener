@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-11T10:57:38.831970+08:00",
+  "scheduled_at": "2026-12-11T09:15:00+08:00",
+  "trade_date": "2026-12-11",
+  "scope": "上市櫃全市場公司名冊",
+  "selection": "AI人工主題清單及官方公告關鍵字，需核實供應鏈",
+  "rule": "盤中價格分別高於MA5、MA10、MA20",
+  "candidates": [],
+  "errors": {},
+  "universe_count": 1092,
+  "theme_candidates": 16,
+  "scanned_count": 16,
+  "coverage": "最多120檔AI題材候選，不是全部股票逐檔抓盤中行情",
+  "status": "延遲補發／完成",
+  "analysis": "分鐘行情以原定時段為準；題材名冊為執行時取得。"
+}
