@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-12-11T17:43:11.941391+08:00",
+  "scheduled_at": "2026-12-11T16:00:00+08:00",
+  "trade_date": "2026-12-11",
+  "quote_date": "2026-12-11",
+  "as_of": "2026-12-11T17:43:11.941391+08:00",
+  "mode": "close",
+  "candidates": [],
+  "errors": {},
+  "sources": {
+    "TW": {
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
+      "status": "可用",
+      "date": "2026-12-11",
+      "checked_at": "2026-12-11T17:43:13.914055+08:00"
+    },
+    "TWO": {
+      "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
+      "status": "可用",
+      "date": "2026-12-11",
+      "checked_at": "2026-12-11T17:43:46.230056+08:00"
+    }
+  },
+  "watch_date": "2026-12-14",
+  "status": "完成"
+}
