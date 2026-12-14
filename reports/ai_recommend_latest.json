@@ -1,34 +1,13 @@
 {
-  "generated_at": "2026-12-14T12:55:06.082026+08:00",
-  "scheduled_at": "2026-12-14T11:15:00+08:00",
+  "generated_at": "2026-12-14T15:12:21.383857+08:00",
+  "scheduled_at": "2026-12-14T13:15:00+08:00",
   "trade_date": "2026-12-14",
   "scope": "上市櫃全市場公司名冊",
   "selection": "AI人工主題清單及官方公告關鍵字，需核實供應鏈",
   "rule": "盤中價格分別高於MA5、MA10、MA20",
-  "candidates": [
-    {
-      "code": "3653",
-      "name": "健策",
-      "market": "TW",
-      "theme": "散熱",
-      "evidence": "人工初始主題名單",
-      "confidence": "待覆核",
-      "price": 5125.0,
-      "ma5": 4893.0,
-      "ma10": 5003.0,
-      "ma20": 4667.0,
-      "above_ma20_pct": 9.81,
-      "intraday_volume": 3041414,
-      "quote_time": "2026-12-14T11:15:00+08:00",
-      "source": "Yahoo Finance chart API",
-      "note": "技術觀察候選，非買進建議"
-    }
-  ],
+  "candidates": [],
   "errors": {},
-  "universe_count": 1092,
-  "theme_candidates": 16,
-  "scanned_count": 16,
-  "coverage": "最多120檔AI題材候選，不是全部股票逐檔抓盤中行情",
-  "status": "延遲補發／完成",
+  "status": "延遲補發／資料來源失敗",
+  "fatal_error": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.",
   "analysis": "分鐘行情以原定時段為準；題材名冊為執行時取得。"
 }
