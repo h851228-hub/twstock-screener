@@ -1,0 +1,514 @@
+{
+  "generated_at": "2026-12-15T09:54:24.913718+08:00",
+  "scheduled_at": "2026-12-15T08:15:00+08:00",
+  "trade_date": "2026-12-15",
+  "quote_date": "2026-12-14",
+  "as_of": "2026-12-15T08:15:00+08:00",
+  "mode": "pre",
+  "candidates": [
+    {
+      "code": "3653",
+      "name": "健策",
+      "market": "TW",
+      "theme": "散熱",
+      "evidence": "人工初始主題名單",
+      "confidence": "待覆核",
+      "candles": [
+        {
+          "date": "2026-11-03",
+          "close": 6035.0,
+          "open": 6165.0,
+          "high": 6475.0,
+          "low": 6000.0,
+          "volume": 1894160.0,
+          "ma5": 6290.0,
+          "ma10": 6263.5,
+          "ma20": 6608.25
+        },
+        {
+          "date": "2026-11-04",
+          "close": 6450.0,
+          "open": 6100.0,
+          "high": 6595.0,
+          "low": 5800.0,
+          "volume": 3092446.0,
+          "ma5": 6305.0,
+          "ma10": 6243.5,
+          "ma20": 6570.5
+        },
+        {
+          "date": "2026-11-05",
+          "close": 5805.0,
+          "open": 6050.0,
+          "high": 6180.0,
+          "low": 5805.0,
+          "volume": 2375270.0,
+          "ma5": 6185.0,
+          "ma10": 6170.5,
+          "ma20": 6506.75
+        },
+        {
+          "date": "2026-11-06",
+          "close": 5225.0,
+          "open": 5225.0,
+          "high": 5400.0,
+          "low": 5225.0,
+          "volume": 1565735.0,
+          "ma5": 5967.0,
+          "ma10": 6086.0,
+          "ma20": 6427.75
+        },
+        {
+          "date": "2026-11-09",
+          "close": 5635.0,
+          "open": 5010.0,
+          "high": 5745.0,
+          "low": 4970.0,
+          "volume": 3755169.0,
+          "ma5": 5830.0,
+          "ma10": 6042.5,
+          "ma20": 6351.25
+        },
+        {
+          "date": "2026-11-10",
+          "close": 5790.0,
+          "open": 6050.0,
+          "high": 6190.0,
+          "low": 5445.0,
+          "volume": 3479109.0,
+          "ma5": 5781.0,
+          "ma10": 6035.5,
+          "ma20": 6282.75
+        },
+        {
+          "date": "2026-11-11",
+          "close": 6225.0,
+          "open": 6120.0,
+          "high": 6360.0,
+          "low": 5825.0,
+          "volume": 3733402.0,
+          "ma5": 5736.0,
+          "ma10": 6020.5,
+          "ma20": 6244.5
+        },
+        {
+          "date": "2026-11-12",
+          "close": 5605.0,
+          "open": 6215.0,
+          "high": 6340.0,
+          "low": 5605.0,
+          "volume": 3340926.0,
+          "ma5": 5696.0,
+          "ma10": 5940.5,
+          "ma20": 6171.25
+        },
+        {
+          "date": "2026-11-13",
+          "close": 5345.0,
+          "open": 5860.0,
+          "high": 5980.0,
+          "low": 5290.0,
+          "volume": 2984342.0,
+          "ma5": 5720.0,
+          "ma10": 5843.5,
+          "ma20": 6100.25
+        },
+        {
+          "date": "2026-11-16",
+          "close": 4815.0,
+          "open": 5235.0,
+          "high": 5335.0,
+          "low": 4815.0,
+          "volume": 909087.0,
+          "ma5": 5556.0,
+          "ma10": 5693.0,
+          "ma20": 6004.5
+        },
+        {
+          "date": "2026-11-17",
+          "close": 4335.0,
+          "open": 4335.0,
+          "high": 4445.0,
+          "low": 4335.0,
+          "volume": 2108299.0,
+          "ma5": 5265.0,
+          "ma10": 5523.0,
+          "ma20": 5893.25
+        },
+        {
+          "date": "2026-11-18",
+          "close": 4570.0,
+          "open": 4520.0,
+          "high": 4765.0,
+          "low": 4075.0,
+          "volume": 5181190.0,
+          "ma5": 4934.0,
+          "ma10": 5335.0,
+          "ma20": 5789.25
+        },
+        {
+          "date": "2026-11-19",
+          "close": 4115.0,
+          "open": 4500.0,
+          "high": 4520.0,
+          "low": 4115.0,
+          "volume": 2773283.0,
+          "ma5": 4636.0,
+          "ma10": 5166.0,
+          "ma20": 5668.25
+        },
+        {
+          "date": "2026-11-20",
+          "close": 3705.0,
+          "open": 3705.0,
+          "high": 3705.0,
+          "low": 3705.0,
+          "volume": 211027.0,
+          "ma5": 4308.0,
+          "ma10": 5014.0,
+          "ma20": 5550.0
+        },
+        {
+          "date": "2026-11-23",
+          "close": 3685.0,
+          "open": 3375.0,
+          "high": 3815.0,
+          "low": 3335.0,
+          "volume": 4370634.0,
+          "ma5": 4082.0,
+          "ma10": 4819.0,
+          "ma20": 5430.75
+        },
+        {
+          "date": "2026-11-24",
+          "close": 4050.0,
+          "open": 4050.0,
+          "high": 4050.0,
+          "low": 4050.0,
+          "volume": 55166.0,
+          "ma5": 4025.0,
+          "ma10": 4645.0,
+          "ma20": 5340.25
+        },
+        {
+          "date": "2026-11-25",
+          "close": 4170.0,
+          "open": 4180.0,
+          "high": 4455.0,
+          "low": 3845.0,
+          "volume": 1841107.0,
+          "ma5": 3945.0,
+          "ma10": 4439.5,
+          "ma20": 5230.0
+        },
+        {
+          "date": "2026-11-26",
+          "close": 4585.0,
+          "open": 4585.0,
+          "high": 4585.0,
+          "low": 4585.0,
+          "volume": 256266.0,
+          "ma5": 4039.0,
+          "ma10": 4337.5,
+          "ma20": 5139.0
+        },
+        {
+          "date": "2026-11-27",
+          "close": 4885.0,
+          "open": 5040.0,
+          "high": 5040.0,
+          "low": 4700.0,
+          "volume": 1535481.0,
+          "ma5": 4275.0,
+          "ma10": 4291.5,
+          "ma20": 5067.5
+        },
+        {
+          "date": "2026-11-30",
+          "close": 5210.0,
+          "open": 5200.0,
+          "high": 5315.0,
+          "low": 4880.0,
+          "volume": 1100381.0,
+          "ma5": 4580.0,
+          "ma10": 4331.0,
+          "ma20": 5012.0
+        },
+        {
+          "date": "2026-12-01",
+          "close": 5305.0,
+          "open": 5620.0,
+          "high": 5620.0,
+          "low": 5100.0,
+          "volume": 3074553.0,
+          "ma5": 4831.0,
+          "ma10": 4428.0,
+          "ma20": 4975.5
+        },
+        {
+          "date": "2026-12-02",
+          "close": 5155.0,
+          "open": 5440.0,
+          "high": 5460.0,
+          "low": 4990.0,
+          "volume": 1926329.0,
+          "ma5": 5028.0,
+          "ma10": 4486.5,
+          "ma20": 4910.75
+        },
+        {
+          "date": "2026-12-03",
+          "close": 5415.0,
+          "open": 5180.0,
+          "high": 5425.0,
+          "low": 5155.0,
+          "volume": 284464.0,
+          "ma5": 5194.0,
+          "ma10": 4616.5,
+          "ma20": 4891.25
+        },
+        {
+          "date": "2026-12-04",
+          "close": 5100.0,
+          "open": 5660.0,
+          "high": 5660.0,
+          "low": 5100.0,
+          "volume": 529530.0,
+          "ma5": 5237.0,
+          "ma10": 4756.0,
+          "ma20": 4885.0
+        },
+        {
+          "date": "2026-12-07",
+          "close": 4590.0,
+          "open": 4890.0,
+          "high": 4890.0,
+          "low": 4590.0,
+          "volume": 506246.0,
+          "ma5": 5113.0,
+          "ma10": 4846.5,
+          "ma20": 4832.75
+        },
+        {
+          "date": "2026-12-08",
+          "close": 4880.0,
+          "open": 4315.0,
+          "high": 4900.0,
+          "low": 4250.0,
+          "volume": 685332.0,
+          "ma5": 5028.0,
+          "ma10": 4929.5,
+          "ma20": 4787.25
+        },
+        {
+          "date": "2026-12-09",
+          "close": 4640.0,
+          "open": 4640.0,
+          "high": 4820.0,
+          "low": 4465.0,
+          "volume": 452492.0,
+          "ma5": 4925.0,
+          "ma10": 4976.5,
+          "ma20": 4708.0
+        },
+        {
+          "date": "2026-12-10",
+          "close": 5100.0,
+          "open": 5100.0,
+          "high": 5100.0,
+          "low": 4890.0,
+          "volume": 1363097.0,
+          "ma5": 4862.0,
+          "ma10": 5028.0,
+          "ma20": 4682.75
+        },
+        {
+          "date": "2026-12-11",
+          "close": 4720.0,
+          "open": 4690.0,
+          "high": 4835.0,
+          "low": 4590.0,
+          "volume": 2401309.0,
+          "ma5": 4786.0,
+          "ma10": 5011.5,
+          "ma20": 4651.5
+        },
+        {
+          "date": "2026-12-14",
+          "open": 4925.0,
+          "high": 5190.0,
+          "low": 4805.0,
+          "close": 5025.0,
+          "volume": 2242973,
+          "ma5": 4873.0,
+          "ma10": 4993.0,
+          "ma20": 4662.0
+        }
+      ],
+      "price": 5025.0,
+      "volume": 2242973,
+      "open": 4925.0,
+      "high": 5190.0,
+      "low": 4805.0,
+      "quote_date": "2026-12-14",
+      "quote_time": "2026-12-14T13:30:00+08:00",
+      "source": "TWSE 正式日行情；Yahoo Finance 歷史未還原日 K",
+      "source_url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
+      "ma5": 4873.0,
+      "ma10": 4993.0,
+      "ma20": 4662.0,
+      "above_ma20_pct": 7.79,
+      "change_pct": 6.46,
+      "volume_ratio": 2.07,
+      "risks": [
+        "股價跌破本報告基準日低點或 MA5 時，取消觀察"
+      ],
+      "watch": "開盤後若守住 MA5 4873.00，再觀察是否帶量突破 5190；跌破 4805 取消觀察。 市場訊號偏弱或缺漏，先等開盤量價確認。"
+    }
+  ],
+  "errors": {},
+  "sources": {
+    "道瓊": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/^DJI",
+      "value": 48499.55078125,
+      "change_pct": -1.01,
+      "date": "2026-12-14",
+      "timezone": "America/New_York",
+      "detail": "最近已完成日 K；日期依來源時區",
+      "status": "可用",
+      "checked_at": "2026-12-15T09:54:26.641175+08:00"
+    },
+    "標普 500": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/^GSPC",
+      "value": 6984.580078125,
+      "change_pct": -1.15,
+      "date": "2026-12-14",
+      "timezone": "America/New_York",
+      "detail": "最近已完成日 K；日期依來源時區",
+      "status": "可用",
+      "checked_at": "2026-12-15T09:54:26.641191+08:00"
+    },
+    "那斯達克綜合": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/^IXIC",
+      "value": 23308.75,
+      "change_pct": -1.18,
+      "date": "2026-12-14",
+      "timezone": "America/New_York",
+      "detail": "最近已完成日 K；日期依來源時區",
+      "status": "可用",
+      "checked_at": "2026-12-15T09:54:26.641196+08:00"
+    },
+    "羅素 2000": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/^RUT",
+      "value": 2620.578125,
+      "change_pct": -0.97,
+      "date": "2026-12-14",
+      "timezone": "America/New_York",
+      "detail": "最近已完成日 K；日期依來源時區",
+      "status": "可用",
+      "checked_at": "2026-12-15T09:54:26.641199+08:00"
+    },
+    "費半": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/^SOX",
+      "value": 8886.0830078125,
+      "change_pct": -3.07,
+      "date": "2026-12-14",
+      "timezone": "America/New_York",
+      "detail": "最近已完成日 K；日期依來源時區",
+      "status": "可用",
+      "checked_at": "2026-12-15T09:54:26.641202+08:00"
+    },
+    "台積電 ADR": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TSM",
+      "value": 330.9700012207031,
+      "change_pct": 2.07,
+      "date": "2026-12-11",
+      "timezone": "America/New_York",
+      "detail": "最近已完成日 K；日期依來源時區",
+      "status": "可用",
+      "checked_at": "2026-12-15T09:54:26.645549+08:00"
+    },
+    "美元／台幣": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TWD=X",
+      "value": 33.04439926147461,
+      "change_pct": 0.02,
+      "date": "2026-12-14",
+      "timezone": "Europe/London",
+      "detail": "最近已完成日 K；日期依來源時區",
+      "status": "可用",
+      "checked_at": "2026-12-15T09:54:26.645562+08:00"
+    },
+    "國際情勢（聯合國新聞）": {
+      "url": "https://news.un.org/feed/subscribe/en/news/all/rss.xml",
+      "items": [
+        {
+          "title": "Syria finds two more suspected chemical bombs, watchdog tells Security Council",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1169002",
+          "as_of": "2026-12-14T20:00:00+08:00"
+        },
+        {
+          "title": "World News in Brief: Ukraine war ‘waged against civilians’, DR Congo fighting disrupts health care, Afghanistan winter hardship",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1169001",
+          "as_of": "2026-12-14T20:00:00+08:00"
+        },
+        {
+          "title": "‘Imperfect, yes. But indispensable’: Guterres reflects on a decade leading the UN",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1169000",
+          "as_of": "2026-12-14T20:00:00+08:00"
+        },
+        {
+          "title": "Security Council LIVE: Ukraine under fire",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1168998",
+          "as_of": "2026-12-14T20:00:00+08:00"
+        },
+        {
+          "title": "Escalating violence in Sudan’s Blue Nile displaces thousands",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1168997",
+          "as_of": "2026-12-14T20:00:00+08:00"
+        },
+        {
+          "title": "El Niño threatens more than 2 million children in Burundi",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1168996",
+          "as_of": "2026-12-14T20:00:00+08:00"
+        }
+      ],
+      "detail": "近 72 小時來源公告",
+      "status": "可用",
+      "checked_at": "2026-12-15T09:54:26.676369+08:00"
+    },
+    "重大事件（Fed 貨幣政策）": {
+      "url": "https://www.federalreserve.gov/feeds/press_monetary.xml",
+      "items": [],
+      "detail": "近 72 小時未見此來源更新",
+      "status": "可用",
+      "checked_at": "2026-12-15T09:54:26.749895+08:00"
+    },
+    "台指期夜盤": {
+      "url": "https://openapi.taifex.com.tw/v1/DailyMarketReportFut",
+      "status": "資料缺失",
+      "detail": "期交所尚無本交易日 TX 月契約夜盤",
+      "checked_at": "2026-12-15T09:54:29.902519+08:00"
+    },
+    "重大事件（BLS）": {
+      "url": "https://www.bls.gov/schedule/news_release/bls.ics",
+      "status": "資料缺失",
+      "detail": "403 Client Error: Forbidden for url: https://www.bls.gov/schedule/news_release/bls.ics",
+      "checked_at": "2026-12-15T09:54:29.902585+08:00"
+    },
+    "TW": {
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
+      "status": "可用",
+      "date": "2026-12-14",
+      "checked_at": "2026-12-15T09:54:30.045885+08:00"
+    },
+    "TWO": {
+      "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
+      "status": "可用",
+      "date": "2026-12-14",
+      "checked_at": "2026-12-15T09:54:43.725876+08:00"
+    }
+  },
+  "watch_date": "2026-12-15",
+  "analysis": "本報告在開盤後產生，市場與新聞資料以 08:15 為截止點；題材名冊以執行時取得者為準。 半導體或夜盤訊號缺漏，開盤先確認量價與題材強弱。美元／台幣最近完整日 K 變動 +0.02%，台幣走貶。有事件或國際消息更新，開盤前核對下列來源與發布時間。美股四大指數有 4 項可核對，其中 0 項上漲、4 項下跌。",
+  "status": "開盤後補發／部分資料缺失／可驗證候選不足 3 檔"
+}
