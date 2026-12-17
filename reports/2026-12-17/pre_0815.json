@@ -1,0 +1,156 @@
+{
+  "generated_at": "2026-12-17T09:11:20.144078+08:00",
+  "scheduled_at": "2026-12-17T08:15:00+08:00",
+  "trade_date": "2026-12-17",
+  "quote_date": "2026-12-16",
+  "as_of": "2026-12-17T08:15:00+08:00",
+  "mode": "pre",
+  "candidates": [],
+  "errors": {
+    "AI 題材名冊": "525 Server Error: <none> for url: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"
+  },
+  "sources": {
+    "道瓊": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/^DJI",
+      "value": 47916.421875,
+      "change_pct": 0.43,
+      "date": "2026-12-16",
+      "timezone": "America/New_York",
+      "detail": "最近已完成日 K；日期依來源時區",
+      "status": "可用",
+      "checked_at": "2026-12-17T09:11:23.637916+08:00"
+    },
+    "標普 500": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/^GSPC",
+      "value": 6893.4599609375,
+      "change_pct": -1.3,
+      "date": "2026-12-15",
+      "timezone": "America/New_York",
+      "detail": "最近已完成日 K；日期依來源時區",
+      "status": "可用",
+      "checked_at": "2026-12-17T09:11:23.642853+08:00"
+    },
+    "那斯達克綜合": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/^IXIC",
+      "value": 23448.498046875,
+      "change_pct": 1.48,
+      "date": "2026-12-16",
+      "timezone": "America/New_York",
+      "detail": "最近已完成日 K；日期依來源時區",
+      "status": "可用",
+      "checked_at": "2026-12-17T09:11:23.642865+08:00"
+    },
+    "羅素 2000": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/^RUT",
+      "value": 2606.77099609375,
+      "change_pct": 0.82,
+      "date": "2026-12-16",
+      "timezone": "America/New_York",
+      "detail": "最近已完成日 K；日期依來源時區",
+      "status": "可用",
+      "checked_at": "2026-12-17T09:11:23.642870+08:00"
+    },
+    "費半": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/^SOX",
+      "value": 9369.9296875,
+      "change_pct": 5.99,
+      "date": "2026-12-16",
+      "timezone": "America/New_York",
+      "detail": "最近已完成日 K；日期依來源時區",
+      "status": "可用",
+      "checked_at": "2026-12-17T09:11:23.642875+08:00"
+    },
+    "台積電 ADR": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TSM",
+      "value": 317.4100036621094,
+      "change_pct": -1.79,
+      "date": "2026-12-15",
+      "timezone": "America/New_York",
+      "detail": "最近已完成日 K；日期依來源時區",
+      "status": "可用",
+      "checked_at": "2026-12-17T09:11:23.654434+08:00"
+    },
+    "美元／台幣": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TWD=X",
+      "value": 33.10390090942383,
+      "change_pct": 0.15,
+      "date": "2026-12-16",
+      "timezone": "Europe/London",
+      "detail": "最近已完成日 K；日期依來源時區",
+      "status": "可用",
+      "checked_at": "2026-12-17T09:11:23.654447+08:00"
+    },
+    "國際情勢（聯合國新聞）": {
+      "url": "https://news.un.org/feed/subscribe/en/news/all/rss.xml",
+      "items": [
+        {
+          "title": "Haiti: Over 30,000 displaced in two weeks as violence grips the capital",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1169018",
+          "as_of": "2026-12-16T20:00:00+08:00"
+        },
+        {
+          "title": "Four Nepalese peacekeepers killed after Israeli military strikes UN position in the Golan",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1169017",
+          "as_of": "2026-12-16T20:00:00+08:00"
+        },
+        {
+          "title": "UN rights chief urges enforceable global rules as AI agents risk ‘covering their tracks’",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1169016",
+          "as_of": "2026-12-16T20:00:00+08:00"
+        },
+        {
+          "title": "From AI to global conflicts, Guterres reflects on a ‘decade of extremes’",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1169015",
+          "as_of": "2026-12-16T20:00:00+08:00"
+        },
+        {
+          "title": "Security Council LIVE: How do we make peace last?",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1169013",
+          "as_of": "2026-12-16T20:00:00+08:00"
+        },
+        {
+          "title": "Ukraine: War and cold forced nearly 4 million to flee",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1169012",
+          "as_of": "2026-12-16T20:00:00+08:00"
+        }
+      ],
+      "detail": "近 72 小時來源公告",
+      "status": "可用",
+      "checked_at": "2026-12-17T09:11:23.654452+08:00"
+    },
+    "重大事件（Fed 貨幣政策）": {
+      "url": "https://www.federalreserve.gov/feeds/press_monetary.xml",
+      "items": [],
+      "detail": "近 72 小時未見此來源更新",
+      "status": "可用",
+      "checked_at": "2026-12-17T09:11:23.695145+08:00"
+    },
+    "台指期夜盤": {
+      "url": "https://openapi.taifex.com.tw/v1/DailyMarketReportFut",
+      "status": "資料缺失",
+      "detail": "期交所尚無本交易日 TX 月契約夜盤",
+      "checked_at": "2026-12-17T09:11:25.499574+08:00"
+    },
+    "重大事件（BLS）": {
+      "url": "https://www.bls.gov/schedule/news_release/bls.ics",
+      "status": "資料缺失",
+      "detail": "403 Client Error: Forbidden for url: https://www.bls.gov/schedule/news_release/bls.ics",
+      "checked_at": "2026-12-17T09:11:25.499597+08:00"
+    },
+    "TW": {
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
+      "status": "可用",
+      "date": "2026-12-16",
+      "checked_at": "2026-12-17T09:11:26.514339+08:00"
+    },
+    "TWO": {
+      "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
+      "status": "資料缺失",
+      "detail": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=18)",
+      "checked_at": "2026-12-17T09:11:44.575165+08:00"
+    }
+  },
+  "watch_date": "2026-12-17",
+  "analysis": "本報告在開盤後產生，市場與新聞資料以 08:15 為截止點；題材名冊以執行時取得者為準。 半導體或夜盤訊號缺漏，開盤先確認量價與題材強弱。美元／台幣最近完整日 K 變動 +0.15%，台幣走貶。有事件或國際消息更新，開盤前核對下列來源與發布時間。美股四大指數有 4 項可核對，其中 3 項上漲、1 項下跌。",
+  "status": "開盤後補發／部分資料缺失／可驗證候選不足 3 檔"
+}
