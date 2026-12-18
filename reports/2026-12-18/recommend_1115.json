@@ -1,0 +1,13 @@
+{
+  "generated_at": "2026-12-18T11:51:33.565983+08:00",
+  "scheduled_at": "2026-12-18T11:15:00+08:00",
+  "trade_date": "2026-12-18",
+  "scope": "上市櫃全市場公司名冊",
+  "selection": "AI人工主題清單及官方公告關鍵字，需核實供應鏈",
+  "rule": "盤中價格分別高於MA5、MA10、MA20",
+  "candidates": [],
+  "errors": {},
+  "status": "延遲補發／資料來源失敗",
+  "fatal_error": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Max retries exceeded with url: /openapi/v1/mopsfin_t187ap03_O (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.tpex.org.tw', port=443) at 0x7cdf20468410>, 'Connection to www.tpex.org.tw timed out. (connect timeout=25)'))",
+  "analysis": "分鐘行情以原定時段為準；題材名冊為執行時取得。"
+}
