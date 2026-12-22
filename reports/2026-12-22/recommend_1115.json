@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-12-22T11:15:00.100355+08:00",
+  "scheduled_at": "2026-12-22T11:15:00+08:00",
+  "trade_date": "2026-12-22",
+  "scope": "上市櫃全市場公司名冊",
+  "selection": "AI人工主題清單及官方公告關鍵字，需核實供應鏈",
+  "rule": "盤中價格分別高於MA5、MA10、MA20",
+  "candidates": [],
+  "errors": {},
+  "status": "資料來源失敗",
+  "fatal_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
+}
