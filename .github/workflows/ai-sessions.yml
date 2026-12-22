@@ -2,9 +2,10 @@ name: AI 盤前與正式收盤報告
 
 on:
   schedule:
-    - cron: "15 0 * * 1-5"
-    - cron: "0 8 * * 1-5"
-    - cron: "40 8 * * 1-5"
+    - cron: "7 6 * * 1-5"
+      timezone: Asia/Taipei
+    - cron: "53 13 * * 1-5"
+      timezone: Asia/Taipei
   workflow_dispatch:
     inputs:
       report:
@@ -14,7 +15,6 @@ on:
         options:
           - pre
           - close
-          - recover
       preview:
         description: 試跑並顯示結果（不發布）
         type: boolean
@@ -24,15 +24,16 @@ permissions:
   contents: write
 
 concurrency:
-  group: ai-report-publish
+  group: ${{ github.workflow }}-${{ github.event.schedule || github.run_id }}
   cancel-in-progress: false
 
 jobs:
   report:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 155
     env:
-      MODE: ${{ github.event_name == 'schedule' && (github.event.schedule == '15 0 * * 1-5' && 'pre' || github.event.schedule == '40 8 * * 1-5' && 'recover' || 'close') || inputs.report }}
+      MODE: ${{ github.event_name == 'schedule' && (github.event.schedule == '7 6 * * 1-5' && 'pre' || 'close') || inputs.report }}
+      REPORT_SLOT: ${{ (github.event.schedule == '7 6 * * 1-5' || inputs.report == 'pre') && '08:15' || '16:00' }}
       PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview }}
       EXTRA_CLOSURES: ${{ vars.TW_EXTRA_CLOSURES }}
     steps:
@@ -52,6 +53,10 @@ jobs:
               printf '\n~~~~\n'
             } >> "$GITHUB_STEP_SUMMARY"
           else
+            calendar_output="$RUNNER_TEMP/tw-calendar"
+            GITHUB_OUTPUT="$calendar_output" python ai_sessions.py calendar
+            if [ ! -f "$calendar_output" ]; then exit 0; fi
+            python ai_sessions.py wait
             python ai_sessions.py "$MODE"
           fi
       - name: 發布看板報告
@@ -64,7 +69,9 @@ jobs:
           git commit -m "Publish AI $MODE report"
           for attempt in 1 2 3; do
             if git pull --rebase origin main; then
-              if git push origin HEAD:main; then exit 0; fi
+              budget=$(python ai_sessions.py budget)
+              if [ "$budget" -eq 0 ]; then exit 1; fi
+              if timeout "$budget" git push origin HEAD:main; then exit 0; fi
             else
               git rebase --abort || true
               exit 1
