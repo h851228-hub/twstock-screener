@@ -7,6 +7,7 @@ from functools import lru_cache
 import json
 import math
 import os
+import time as clock
 from pathlib import Path
 import re
 from xml.etree import ElementTree
@@ -366,7 +367,7 @@ def run(mode, now, preview=False):
         return 0
     earliest_close = time(13, 30) if preview else time(16)
     before_close = mode == "close" and now.time() < earliest_close
-    outside_pre = mode == "pre" and not preview and now.time() < time(8, 15)
+    outside_pre = mode == "pre" and not preview and now.time() < time(8, 5)
     if before_close or outside_pre:
         print("已離開或尚未到達指定時段，本次不更新。")
         return 0
@@ -449,12 +450,33 @@ def run(mode, now, preview=False):
     return 0
 
 
+def timing_gate(mode, now):
+    """Use Taipei wall time for the capture and publication deadline."""
+    slot = time.fromisoformat(os.environ["REPORT_SLOT"])
+    scheduled = datetime.combine(now.date(), slot, TZ)
+    deadline = scheduled + timedelta(minutes=1)
+    if mode == "budget":
+        remaining = int((deadline - now).total_seconds())
+        print(max(0, min(remaining, 60)))
+        return 0
+    start = scheduled - timedelta(minutes=10) if slot == time(8, 15) else scheduled
+    if now >= deadline:
+        print("已超過發布時段，略過本次報告")
+        return 1
+    delay = (start - now).total_seconds()
+    if delay > 0:
+        clock.sleep(delay)
+    return 0 if datetime.now(TZ) < deadline else 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("pre", "close", "calendar", "recover"))
+    parser.add_argument("mode", choices=("pre", "close", "calendar", "recover", "wait", "budget"))
     parser.add_argument("--preview", action="store_true", help="只顯示結果，不寫入看板")
     args = parser.parse_args()
     now = datetime.now(TZ)
+    if args.mode in ("wait", "budget"):
+        raise SystemExit(timing_gate(args.mode, now))
     if args.mode == "recover":
         recover(now)
         return
