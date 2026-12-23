@@ -1,28 +1,28 @@
 {
-  "generated_at": "2026-12-21T16:51:57.100078+08:00",
-  "scheduled_at": "2026-12-21T16:00:00+08:00",
-  "trade_date": "2026-12-21",
-  "quote_date": "2026-12-21",
-  "as_of": "2026-12-21T16:51:57.100078+08:00",
+  "generated_at": "2026-12-23T16:00:00.105795+08:00",
+  "scheduled_at": "2026-12-23T16:00:00+08:00",
+  "trade_date": "2026-12-23",
+  "quote_date": "2026-12-23",
+  "as_of": "2026-12-23T16:00:00.105795+08:00",
   "mode": "close",
   "candidates": [],
   "errors": {
-    "AI 題材名冊": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out."
+    "AI 題材名冊": "525 Server Error: <none> for url: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"
   },
   "sources": {
     "TW": {
       "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
       "status": "可用",
-      "date": "2026-12-21",
-      "checked_at": "2026-12-21T16:52:01.954182+08:00"
+      "date": "2026-12-23",
+      "checked_at": "2026-12-23T16:00:04.258067+08:00"
     },
     "TWO": {
       "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
       "status": "資料缺失",
       "detail": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.",
-      "checked_at": "2026-12-21T16:52:37.380697+08:00"
+      "checked_at": "2026-12-23T16:00:41.747560+08:00"
     }
   },
-  "watch_date": "2026-12-22",
+  "watch_date": "2026-12-24",
   "status": "部分資料缺失"
 }
