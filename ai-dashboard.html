@@ -71,9 +71,11 @@ function showContext(d){
    <br>查詢時間 ${fmt(s.checked_at)}</small>${items?`<ul>${items}</ul>`:""}</div>`;
  }).join("");
  const errors=Object.entries(d.errors??{});
- $("context").hidden=!sources&&!errors.length&&!d.analysis;
+ const quotes=Array.isArray(d.available_quotes)?d.available_quotes:[];
+ $("context").hidden=!sources&&!errors.length&&!quotes.length&&!d.analysis;
  $("context").innerHTML=(d.analysis?`<h2>盤前判讀</h2><p>${esc(d.analysis)}</p>`:"")+
   (sources?`<h2>資料來源與時間</h2>${sources}`:"")+
+  (quotes.length?`<details><summary>已取得盤中報價（${quotes.length}）</summary><ul>${quotes.map(q=>`<li>${esc(q.code)} ${esc(q.name)} · 股價 ${esc(q.price)} · 累計成交股數 ${esc(q.intraday_volume)} · ${fmt(q.quote_time)}</li>`).join("")}</ul></details>`:"")+
   (errors.length?`<details><summary>個股或資料來源錯誤（${errors.length}）</summary><ul>${errors.map(([code,e])=>`<li>${esc(code)} · ${esc(e)}</li>`).join("")}</ul></details>`:"");
 }
 function renderChart(detail, points){
