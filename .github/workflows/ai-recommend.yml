@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 155
     env:
+      AI_PREPARED_PATH: ai-prepared.tmp.json
       REPORT_SLOT: ${{ github.event_name == 'schedule' && (github.event.schedule == '9 7 * * 1-5' && '09:15' || github.event.schedule == '9 9 * * 1-5' && '11:15' || '13:15') || inputs.slot }}
     steps:
       - uses: actions/checkout@v4
@@ -41,6 +42,10 @@ jobs:
         env:
           EXTRA_CLOSURES: ${{ vars.TW_EXTRA_CLOSURES }}
         run: python ai_sessions.py calendar
+      - name: 提前準備名冊與歷史行情
+        if: steps.calendar.outputs.open == 'true'
+        continue-on-error: true
+        run: AI_PREPARE=1 python ai_recommend.py
       - name: 執行選股
         if: steps.calendar.outputs.open == 'true'
         id: scan
