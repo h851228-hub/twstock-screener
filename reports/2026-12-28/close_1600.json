@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-12-28T16:00:00.097126+08:00",
+  "scheduled_at": "2026-12-28T16:00:00+08:00",
+  "trade_date": "2026-12-28",
+  "quote_date": "2026-12-28",
+  "as_of": "2026-12-28T16:00:00.097126+08:00",
+  "mode": "close",
+  "candidates": [],
+  "errors": {
+    "AI 題材名冊": "522 Server Error: <none> for url: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"
+  },
+  "sources": {
+    "TW": {
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
+      "status": "可用",
+      "date": "2026-12-28",
+      "checked_at": "2026-12-28T16:00:03.963636+08:00"
+    },
+    "TWO": {
+      "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
+      "status": "資料缺失",
+      "detail": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=18)",
+      "checked_at": "2026-12-28T16:00:22.507240+08:00"
+    }
+  },
+  "watch_date": "2026-12-29",
+  "status": "部分資料缺失"
+}
