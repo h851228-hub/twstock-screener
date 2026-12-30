@@ -1,88 +1,103 @@
 {
-  "generated_at": "2026-12-29T08:05:00.138151+08:00",
-  "scheduled_at": "2026-12-29T08:15:00+08:00",
-  "trade_date": "2026-12-29",
-  "quote_date": "2026-12-28",
-  "as_of": "2026-12-29T08:05:00.138151+08:00",
+  "generated_at": "2026-12-30T08:05:00.106808+08:00",
+  "scheduled_at": "2026-12-30T08:15:00+08:00",
+  "trade_date": "2026-12-30",
+  "quote_date": "2026-12-29",
+  "as_of": "2026-12-30T08:05:00.106808+08:00",
   "mode": "pre",
   "candidates": [],
   "errors": {
-    "AI 題材名冊": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out."
+    "AI 題材名冊": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=25)"
   },
   "sources": {
     "道瓊": {
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/^DJI",
-      "value": 50481.921875,
-      "change_pct": -0.11,
-      "date": "2026-12-28",
+      "value": 50455.94140625,
+      "change_pct": -0.05,
+      "date": "2026-12-29",
       "timezone": "America/New_York",
       "detail": "最近已完成日 K；日期依來源時區",
       "status": "可用",
-      "checked_at": "2026-12-29T08:05:21.554700+08:00"
+      "checked_at": "2026-12-30T08:05:01.784373+08:00"
     },
     "標普 500": {
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/^GSPC",
-      "value": 7418.97021484375,
-      "change_pct": -0.16,
-      "date": "2026-12-28",
+      "value": 7393.39990234375,
+      "change_pct": -0.34,
+      "date": "2026-12-29",
       "timezone": "America/New_York",
       "detail": "最近已完成日 K；日期依來源時區",
       "status": "可用",
-      "checked_at": "2026-12-29T08:05:21.598915+08:00"
+      "checked_at": "2026-12-30T08:05:01.784391+08:00"
     },
     "那斯達克綜合": {
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/^IXIC",
-      "value": 25090.630859375,
-      "change_pct": -0.38,
-      "date": "2026-12-28",
+      "value": 24936.33203125,
+      "change_pct": -0.61,
+      "date": "2026-12-29",
       "timezone": "America/New_York",
       "detail": "最近已完成日 K；日期依來源時區",
       "status": "可用",
-      "checked_at": "2026-12-29T08:05:21.598938+08:00"
+      "checked_at": "2026-12-30T08:05:01.784397+08:00"
     },
     "羅素 2000": {
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/^RUT",
-      "value": 2692.1923828125,
-      "change_pct": -0.34,
-      "date": "2026-12-28",
+      "value": 2686.32958984375,
+      "change_pct": -0.22,
+      "date": "2026-12-29",
       "timezone": "America/New_York",
       "detail": "最近已完成日 K；日期依來源時區",
       "status": "可用",
-      "checked_at": "2026-12-29T08:05:21.598945+08:00"
+      "checked_at": "2026-12-30T08:05:01.787480+08:00"
     },
     "費半": {
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/^SOX",
-      "value": 9825.07421875,
-      "change_pct": 0.84,
-      "date": "2026-12-28",
+      "value": 9634.796875,
+      "change_pct": -1.94,
+      "date": "2026-12-29",
       "timezone": "America/New_York",
       "detail": "最近已完成日 K；日期依來源時區",
       "status": "可用",
-      "checked_at": "2026-12-29T08:05:21.598951+08:00"
+      "checked_at": "2026-12-30T08:05:01.788919+08:00"
     },
     "台積電 ADR": {
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/TSM",
-      "value": 348.0299987792969,
-      "change_pct": -0.02,
-      "date": "2026-12-28",
+      "value": 342.5899963378906,
+      "change_pct": -1.56,
+      "date": "2026-12-29",
       "timezone": "America/New_York",
       "detail": "最近已完成日 K；日期依來源時區",
       "status": "可用",
-      "checked_at": "2026-12-29T08:05:21.611376+08:00"
+      "checked_at": "2026-12-30T08:05:01.795049+08:00"
     },
     "美元／台幣": {
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/TWD=X",
-      "value": 32.98500061035156,
-      "change_pct": -0.21,
-      "date": "2026-12-28",
+      "value": 33.060699462890625,
+      "change_pct": 0.23,
+      "date": "2026-12-29",
       "timezone": "Europe/London",
       "detail": "最近已完成日 K；日期依來源時區",
       "status": "可用",
-      "checked_at": "2026-12-29T08:05:21.611393+08:00"
+      "checked_at": "2026-12-30T08:05:01.795059+08:00"
     },
     "國際情勢（聯合國新聞）": {
       "url": "https://news.un.org/feed/subscribe/en/news/all/rss.xml",
       "items": [
+        {
+          "title": "Sudan: WFP reaches fewer people as funding falls short",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1169086",
+          "as_of": "2026-12-29T20:00:00+08:00"
+        },
+        {
+          "title": "Security Council LIVE: US attack on Cuba",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1169085",
+          "as_of": "2026-12-29T20:00:00+08:00"
+        },
+        {
+          "title": "Haitians want ‘future with hope’: UN deputy chief",
+          "url": "https://news.un.org/feed/view/en/story/2026/12/1169084",
+          "as_of": "2026-12-29T20:00:00+08:00"
+        },
         {
           "title": "Afghanistan faces deepening humanitarian crisis in 2027",
           "url": "https://news.un.org/feed/view/en/story/2026/12/1169082",
@@ -97,60 +112,45 @@
           "title": "Increasing attacks against LGBTIQ+ people harm us all: UN rights chief",
           "url": "https://news.un.org/feed/view/en/story/2026/12/1169080",
           "as_of": "2026-12-28T20:00:00+08:00"
-        },
-        {
-          "title": "UN envoy urges stronger protection for children caught in armed conflict",
-          "url": "https://news.un.org/feed/view/en/story/2026/12/1169079",
-          "as_of": "2026-12-28T20:00:00+08:00"
-        },
-        {
-          "title": "12 reasons to be optimistic about global health in 2027",
-          "url": "https://news.un.org/feed/view/en/story/2026/12/1169075",
-          "as_of": "2026-12-28T20:00:00+08:00"
-        },
-        {
-          "title": "Ecuador: El Niño-linked rains leave over 100 dead, trigger oil spill",
-          "url": "https://news.un.org/feed/view/en/story/2026/12/1169077",
-          "as_of": "2026-12-27T20:00:00+08:00"
         }
       ],
       "detail": "近 72 小時來源公告",
       "status": "可用",
-      "checked_at": "2026-12-29T08:05:21.672183+08:00"
+      "checked_at": "2026-12-30T08:05:02.222682+08:00"
     },
     "重大事件（Fed 貨幣政策）": {
       "url": "https://www.federalreserve.gov/feeds/press_monetary.xml",
       "items": [],
       "detail": "近 72 小時未見此來源更新",
       "status": "可用",
-      "checked_at": "2026-12-29T08:05:21.672202+08:00"
+      "checked_at": "2026-12-30T08:05:02.222706+08:00"
     },
     "台指期夜盤": {
       "url": "https://openapi.taifex.com.tw/v1/DailyMarketReportFut",
       "status": "資料缺失",
       "detail": "期交所尚無本交易日 TX 月契約夜盤",
-      "checked_at": "2026-12-29T08:05:22.075535+08:00"
+      "checked_at": "2026-12-30T08:05:02.742409+08:00"
     },
     "重大事件（BLS）": {
       "url": "https://www.bls.gov/schedule/news_release/bls.ics",
       "status": "資料缺失",
       "detail": "403 Client Error: Forbidden for url: https://www.bls.gov/schedule/news_release/bls.ics",
-      "checked_at": "2026-12-29T08:05:22.075566+08:00"
+      "checked_at": "2026-12-30T08:05:02.742445+08:00"
     },
     "TW": {
       "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
       "status": "可用",
-      "date": "2026-12-28",
-      "checked_at": "2026-12-29T08:05:23.262589+08:00"
+      "date": "2026-12-29",
+      "checked_at": "2026-12-30T08:05:02.886398+08:00"
     },
     "TWO": {
       "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
       "status": "可用",
-      "date": "2026-12-28",
-      "checked_at": "2026-12-29T08:05:40.054878+08:00"
+      "date": "2026-12-29",
+      "checked_at": "2026-12-30T08:05:18.939969+08:00"
     }
   },
-  "watch_date": "2026-12-29",
-  "analysis": "半導體或夜盤訊號缺漏，開盤先確認量價與題材強弱。美元／台幣最近完整日 K 變動 -0.21%，台幣走升。有事件或國際消息更新，開盤前核對下列來源與發布時間。美股四大指數有 4 項可核對，其中 0 項上漲、4 項下跌。",
+  "watch_date": "2026-12-30",
+  "analysis": "半導體或夜盤訊號缺漏，開盤先確認量價與題材強弱。美元／台幣最近完整日 K 變動 +0.23%，台幣走貶。有事件或國際消息更新，開盤前核對下列來源與發布時間。美股四大指數有 4 項可核對，其中 0 項上漲、4 項下跌。",
   "status": "部分資料缺失／可驗證候選不足 3 檔"
 }
